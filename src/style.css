@@ -1,0 +1,11 @@
+html,body,canvas{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin:0;overflow:hidden}
+body{background:#102f32;font:800 5vw 'Baloo 2',sans-serif;color:#234746}
+main,aside,#rotate:not([hidden]){position:fixed;inset:0;display:grid;place-items:center}
+main{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+section{position:relative;container-type:inline-size}
+canvas{width:100%;height:100%;display:block}
+aside,#rotate{background:#fdf6e3;align-content:center;text-align:center;z-index:10}
+img{width:22vmin;border-radius:30%;margin-bottom:3vmin}
+input{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;text-align:center;border:0;background:transparent;outline:0;font:800 3cqw 'Baloo 2',sans-serif;color:#264653}
+nav{position:fixed;top:0;left:0;opacity:.8;display:flex;z-index:2}
+nav button{padding:4px}

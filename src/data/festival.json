@@ -1,0 +1,62 @@
+[
+  {
+    "start": 6.283,
+    "end": 9.533,
+    "text": "Clap, clap, here comes the rain!",
+    "action": "clap"
+  },
+  {
+    "start": 10.569,
+    "end": 13.789,
+    "text": "Your turn now, clap it again!",
+    "action": "echo"
+  },
+  {
+    "start": 16.997,
+    "end": 20.267,
+    "text": "Stomp like an elephant, one, two, three!",
+    "action": "stomp"
+  },
+  {
+    "start": 21.283,
+    "end": 24.563,
+    "text": "Shake the mangoes off the tree!",
+    "action": "stomp"
+  },
+  {
+    "start": 27.711,
+    "end": 30.881,
+    "text": "Flap like a peacock, blue and green!",
+    "action": "flap"
+  },
+  {
+    "start": 31.997,
+    "end": 35.387,
+    "text": "Show me the biggest wings I've seen!",
+    "action": "flap"
+  },
+  {
+    "start": 38.426,
+    "end": 41.566,
+    "text": "Pitter-patter, drip, drop, plop!",
+    "action": "rain"
+  },
+  {
+    "start": 42.711,
+    "end": 46.061,
+    "text": "Can you make the raindrops stop?",
+    "action": "echo"
+  },
+  {
+    "start": 49.14,
+    "end": 52.29,
+    "text": "Clap, clap, here comes the rain!",
+    "action": "clap"
+  },
+  {
+    "start": 53.426,
+    "end": 56.686,
+    "text": "Your turn now, clap it again!",
+    "action": "echo"
+  }
+]

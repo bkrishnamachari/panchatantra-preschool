@@ -1,0 +1,274 @@
+{
+  "trip-courtyard": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.93,
+        "text": "Oh! A blue doggy!",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 14.022,
+        "text": "A jackal! Even his tail is blue!",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-courtyard": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.368,
+        "text": "Orange fur, as bright as the sun!",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.223,
+        "text": "My Amma glows at sunset!",
+        "speaker": "baby"
+      }
+    ]
+  },
+  "trip-river": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.923,
+        "text": "You have a purple nose!",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 14.012,
+        "text": "A berry? Right on my nose!",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-river": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.37,
+        "text": "A long tail to swish away flies!",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.234,
+        "text": "Swish, swish! Bye, little flies!",
+        "speaker": "baby"
+      }
+    ]
+  },
+  "trip-pond": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.933,
+        "text": "Who's singing in the pond?",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 14.007,
+        "text": "A tortoise! Let's follow his tune.",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-pond": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.354,
+        "text": "Do you remember her dark stripes?",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.232,
+        "text": "I trace them with my paw!",
+        "speaker": "baby"
+      }
+    ]
+  },
+  "trip-glade": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.92,
+        "text": "Raindrops on my ears!",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 14.016,
+        "text": "The peacock's calling us to dance!",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-glade": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.349,
+        "text": "Soft paws! Could you hear her coming?",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.243,
+        "text": "No! She'd sneak up and cuddle me!",
+        "speaker": "baby"
+      }
+    ]
+  },
+  "trip-orchard": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.93,
+        "text": "A mango for me?",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 14.012,
+        "text": "Let's help that crow get a drink.",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-orchard": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.378,
+        "text": "Two round ears, little as buttons!",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.231,
+        "text": "She hears my tiniest whisper!",
+        "speaker": "baby"
+      }
+    ]
+  },
+  "trip-stream": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.923,
+        "text": "A firefly! Wait for me!",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 13.998,
+        "text": "Wait! Those stones are far apart!",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-stream": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.365,
+        "text": "Why are you giggling, little one?",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.233,
+        "text": "Her whiskers tickle my tummy!",
+        "speaker": "baby"
+      }
+    ]
+  },
+  "trip-hollow": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.929,
+        "text": "Who said, hoo, hoo?",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 14.017,
+        "text": "An owl! Let's tiptoe over.",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-hollow": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.363,
+        "text": "A pink nose! What does it do?",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.226,
+        "text": "It gives me chilly kisses!",
+        "speaker": "baby"
+      }
+    ]
+  },
+  "trip-canopy": {
+    "duration": 14.5,
+    "cues": [
+      {
+        "start": 8.695,
+        "end": 10.937,
+        "text": "Is that thunder?",
+        "speaker": "baby"
+      },
+      {
+        "start": 11.185,
+        "end": 14.007,
+        "text": "A lion! Shh, he's fast asleep.",
+        "speaker": "deer"
+      }
+    ]
+  },
+  "back-canopy": {
+    "duration": 7,
+    "cues": [
+      {
+        "start": 0.425,
+        "end": 3.359,
+        "text": "Four strong legs and a mighty purr!",
+        "speaker": "deer"
+      },
+      {
+        "start": 3.755,
+        "end": 6.229,
+        "text": "Just like a rumbly drum!",
+        "speaker": "baby"
+      }
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#144d45">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Five minutes in the forest · Family playtest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8e8;color:#173d36;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:1.3rem 1rem 3rem}
+header{display:flex;align-items:center;gap:.85rem}
+img{border-radius:28%;width:4.2rem;height:4.2rem}
+b{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:#875025}
+h1{font:bold clamp(1.65rem,5.3vw,2.2rem)/1.08 Georgia,serif;margin:.2rem 0}
+p{margin:.85rem 0}
+a,button,select,textarea{font:inherit;color:inherit;min-height:46px;padding:.6rem .8rem;border:1px solid #83a59a;border-radius:.8rem;background:white}
+a,button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:650;cursor:pointer}
+a,#copy{background:#145c4e;border-color:#145c4e;color:white}
+#copy:disabled{opacity:.5;cursor:default}
+a:hover,#copy:enabled:hover{background:#154139}
+:focus-visible{outline:3px solid #be5917;outline-offset:3px}
+section{background:#fffdf7;border:1px solid #e8daba;border-radius:1.3rem;margin:1.15rem 0;padding:1rem}
+#scene,label[for=scene],label[for=result],textarea{display:block;width:100%}
+label[for=scene],label[for=result]{font-weight:700;margin-bottom:.45rem}
+#prompt{color:#68421b;background:#ffedc7;border-radius:.8rem;padding:.7rem .85rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-top:1px solid #e3dccb;padding:.56rem 0}
+.row select{flex:0 0 8.7rem;max-width:52%;padding-inline:.35rem}
+textarea{resize:vertical;font-size:.95rem;line-height:1.4;margin-bottom:.65rem}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem}
+footer,#status{font-size:.88rem}
+#status{min-height:1.5em;margin:.55rem 0}
+</style>
+</head>
+<body>
+<main>
+<header><img src="./apple-touch-icon.png" alt=""><div><b>Family playtest</b><h1>Five minutes in the forest</h1></div></header>
+<p>Let your child choose a place and lead the way. Watch quietly, help if asked, and stop whenever they like. One place is enough.</p>
+<a href="./" target="_blank" rel="noopener noreferrer">Open game in a new tab</a>
+<noscript><p>Enable JavaScript to use the checklist.</p></noscript>
+<section aria-label="Observations">
+<label for="scene">Where did they go?</label>
+<select id="scene"><option value="">Choose a place</option></select>
+<p id="prompt" aria-live="polite">Watch for the first thing they try. No need to suggest a task.</p>
+<div id="checks"></div>
+</section>
+<label for="result">Your observation summary</label>
+<textarea id="result" rows="4" readonly spellcheck="false"></textarea>
+<div class="actions"><button id="copy">Copy summary</button><button id="reset">Clear observations</button></div>
+<p role="status" id="status"></p>
+<footer>This checklist needs real play with a child. It collects no names and sends no answers. Anyone using this browser can see saved choices until you clear them. Clearing leaves game progress intact.</footer>
+</main>
+<script>
+const places=[
+  ['Jamun Riverbank','Do they use the bouncing berries to find groups of two or three?'],
+  ['Potter’s Courtyard','Do they drag a scarf or pot to its basket, or tap the two in turn?'],
+  ['Lotus Pond','Do they find a pair of numbers? Watch for the sparkling hint.'],
+  ['Peacock’s Glade','Do they tap the dancing peacocks to change the fan patterns?'],
+  ['Mango Orchard','Do they find the letter the crow calls, even when the cases differ?'],
+  ['Stepping-Stone Stream','Do they choose an elephant by listening to the sound?'],
+  ['Owl’s Hollow','Do they listen to the word for each picture before trying another rhyme?'],
+  ['Banyan Canopy','Do they remember where a matching letter is hiding?']
+]
+const questions=[
+  ['Started the activity','Started'],
+  ['Tried the action above','Tried'],
+  ['Tried again after a miss','Retried'],
+  ['Chose to keep playing','Continued']
+]
+const key='forest-family-observation-v1'
+const scene=document.getElementById('scene'), result=document.getElementById('result')
+const statusLine=document.getElementById('status'), promptLine=document.getElementById('prompt')
+const initialPrompt=promptLine.textContent
+places.forEach(([place],i)=>scene.add(new Option(place,String(i))))
+const fields=questions.map(([question])=>{
+  const row=document.createElement('label'), entry=document.createElement('select')
+  row.className='row'
+  row.append(question,entry)
+  for(const answer of ['Not seen','On their own','With help','No'])entry.add(new Option(answer))
+  document.getElementById('checks').append(row)
+  return entry
+})
+let current=''
+const notes={}
+function display(){
+  const selected=places[current]
+  promptLine.textContent=selected?selected[1]:initialPrompt
+  fields.forEach((field,i)=>{
+    field.disabled=!selected
+    field.selectedIndex=notes[current]?.[i]??0
+  })
+  const rows=Object.entries(notes).map(([id,answers])=>{
+    const seen=answers.flatMap((value,i)=>value?[questions[i][1]+' — '+fields[i].options[value].text.toLowerCase()]:[])
+    return places[id][0]+' · '+seen.join(', ')
+  })
+  result.value=rows.length?rows.join('\n'):'No observations yet.'
+  document.getElementById('copy').disabled=!rows.length
+}
+function save(){
+  try{
+    localStorage.setItem(key,JSON.stringify({current,notes}))
+    statusLine.textContent='Saved in this browser.'
+  }catch{statusLine.textContent='Storage unavailable. Copy before leaving.'}
+}
+try{
+  const saved=JSON.parse(localStorage.getItem(key)||'null')
+  if(saved){
+    for(const [id,a] of Object.entries(saved.notes)){
+      if(/^[0-7]$/.test(id)&&Array.isArray(a)&&a.length===fields.length&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=3))notes[id]=a
+    }
+    if(typeof saved.current==='string'&&/^[0-7]$/.test(saved.current))current=saved.current
+  }
+  statusLine.textContent='Observations stay in this browser.'
+}catch{statusLine.textContent='Could not load earlier observations.'}
+scene.value=current
+display()
+scene.onchange=()=>{current=scene.value;display();save()}
+for(const field of fields)field.onchange=()=>{
+  const a=fields.map(f=>f.selectedIndex)
+  if(a.some(Boolean))notes[current]=a
+  else delete notes[current]
+  display()
+  save()
+}
+document.getElementById('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(result.value)
+    statusLine.textContent='Copied. Share only if you choose.'
+  }catch{
+    result.focus()
+    result.select()
+    statusLine.textContent='Use Copy on the selected text.'
+  }
+}
+document.getElementById('reset').onclick=()=>{
+  if(!confirm('Clear observations for every place? Game progress will stay.'))return
+  for(const id of Object.keys(notes))delete notes[id]
+  scene.value=current=''
+  display()
+  try{localStorage.removeItem(key);statusLine.textContent='Observations cleared.'}
+  catch{statusLine.textContent='Cleared this page. Browser storage could not be cleared.'}
+}
+</script>
+</body>
+</html>

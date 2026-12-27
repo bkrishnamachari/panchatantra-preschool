@@ -80,12 +80,12 @@ export class Stage{
   this.lines.addChild(this.panel(960,96,1450,140))
   this.lines.addChild(this.text(label,960,96,46))
  }
- say(key:string,done?:()=>void){
+ say(key:string,done?:()=>void,caption?:string){
   this.caption=key;this.guarded=!!done
   document.body.dataset.voice=key
   this.lines.removeChildren().forEach(c=>c.destroy())
   const line=dialogue[key as keyof typeof dialogue]
-  const label=/^sound[A-Z]$/.test(key)?(muted?'Turn sound on to hear the clue':'Listen to the sound'):key==='poem'?'Munni’s bedtime poem':line.text
+  const label=caption ?? (/^sound[A-Z]$/.test(key)?(muted?'Turn sound on to hear the clue':'Listen to the sound'):key==='poem'?'Munni’s bedtime poem':line.text)
   this.lines.addChild(this.panel(960,96,1450,140))
   const t=this.lines.addChild(this.text(label,960,96,46))
   t.style.wordWrap=true;t.style.wordWrapWidth=1380;t.style.lineHeight=53

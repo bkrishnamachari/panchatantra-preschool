@@ -32,7 +32,7 @@ Choose Easy, Medium or Hard on the name screen. Easy is the default. Tap the Lev
 | Potter’s Courtyard | Sort scarves and pots by colour | Orange fur |
 | Lotus Pond | Match numbers and dots behind lotus buds | Bold stripes |
 | Peacock’s Glade | Paint two fans, finish two patterns and join the Monsoon Dance | Padded paws |
-| Mango Orchard | Raise the water with lettered pebbles and follow an animated A–Z chorus | Round ears |
+| Mango Orchard | Raise the water with lettered pebbles and hear each highlighted letter or tap any letter to replay it | Round ears |
 | Stepping-Stone Stream | Cross three times with letter, picture or sound cues | Whiskers |
 | Owl’s Hollow | Finish four rhymes and hear the bedtime poem | Pink nose |
 | Banyan Canopy | Pair letters, collect mangoes and wake the sleepy lion | Four strong legs and a proud purr |

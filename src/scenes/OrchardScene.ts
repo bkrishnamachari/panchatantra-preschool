@@ -249,7 +249,8 @@ export default function OrchardScene(s:Stage){
   function chorus(){
     singing=true;data.target='singSkip'
     const thisRound=round
-    s.silentCaption('Sing the alphabet!')
+    const cue='Listen to the alphabet. Tap a letter to hear it again.'
+    s.silentCaption(cue)
     s.music('alphabet')
     for(const {group} of stones)group.visible=false
     const scenery=[jug,water,...details,...slots.flatMap(({stamp,frame})=>[stamp,frame])]
@@ -274,18 +275,48 @@ export default function OrchardScene(s:Stage){
       bird.position.set(bx,by)
       dance.to(bird,{y:by+(i%2?27:-27),angle:i%2?-18:17,duration:.25,ease:'sine.inOut'},0)
     }
-    letters.forEach((letter,i)=>s.after(1+i*.5,()=>{
-      if(!singing||thisRound!==round)return
+    // Advance on actual audio completion, including after an orientation pause.
+    let index=0, speaking=false, pending:number|undefined, timer=0
+    const active=()=>singing && thisRound===round && !s.root.destroyed
+    function nameLetter(i:number){
+      if(!active())return
+      if(speaking){pending=i;return}
+      const token=++timer
+      speaking=true
+      letters[index].style.fill='#264653'
+      index=i
+      const letter=letters[i]
       current.text=letter.text
       letter.style.fill='#c94e2c'
-      gsap.fromTo(letter.scale,{x:1.34,y:1.34},{x:1,y:1,duration:.38})
-      if(i)letters[i-1].style.fill='#264653'
-    }))
+      gsap.fromTo(letter.scale,{x:1.24,y:1.24},{x:1,y:1,duration:.38,overwrite:true})
+      data.alphabet=letter.text
+      s.say('letter'+letter.text,()=>{
+        if(!active())return
+        speaking=false
+        if(pending!==undefined){
+          const requested=pending
+          pending=undefined
+          nameLetter(requested)
+          return
+        }
+        s.after(i===25?1.4:.17,()=>{
+          if(!active()||timer!==token)return
+          if(i===25)finish()
+          else nameLetter(i+1)
+        })
+      },cue)
+    }
+    const buttons=letters.map((letter,i)=>s.hits.bind('abc'+letter.text,
+      [letter.x,letter.y,(w-72)/13,h*.44],()=>nameLetter(i)))
+    buttons.push(s.hits.bind('note',s.box('note'),()=>nameLetter(index)))
+    nameLetter(0)
     const skip=s.button('singSkip','Continue',finish)
     const hit=s.hits.children.at(-1)!
     function finish(){
       if(!singing||thisRound!==round)return
       singing=false;data.target=''
+      delete data.alphabet
+      buttons.forEach(button=>button.destroy())
       skip.visible=hit.visible=false
       s.music('forest');dance.kill()
       for(const [i,bird] of birds.entries()){
@@ -299,7 +330,7 @@ export default function OrchardScene(s:Stage){
       if(++round<3)start()
       else s.say('orchardEnd',()=>s.win())
     }
-    s.after(16,finish)
+    s.root.once('destroyed',()=>{delete data.alphabet})
   }
   start()
 }

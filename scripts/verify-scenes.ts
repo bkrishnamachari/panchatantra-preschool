@@ -194,7 +194,22 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
         }
         if(id==='orchard'){
           await page.waitForFunction(()=>document.body.dataset.target==='singSkip')
-          if(round===1)await shoot('sing')
+          if(round===1){
+            await voice('letterB')
+            await shoot('sing')
+            await page.evaluate(()=>{
+              const body=document.body
+              const observer=new MutationObserver(changes=>{
+                if(changes.some(c=>c.oldValue===body.dataset.alphabet)){
+                  body.dataset.replayedLetter=body.dataset.alphabet
+                  observer.disconnect()
+                }
+              })
+              observer.observe(body,{attributes:true,attributeOldValue:true,attributeFilter:['data-alphabet']})
+            })
+            await hit('orchard','note')
+            await page.waitForFunction(()=>!!document.body.dataset.replayedLetter)
+          }
           await hit(id,'singSkip')
         }
       }

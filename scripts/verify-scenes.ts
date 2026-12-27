@@ -115,6 +115,8 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await voice('riverHint')
     for (const i of [0,2,4]) await hit('river','berry' + i)
     await voice('river2')
+    await hit('river','berry0')
+    await voice('threeHint')
     for (const i of [1,3,4]) await hit('river','berry' + i)
     await scene('map')
     assert.deepEqual((await data()).clues,['orange_fur'])

@@ -28,6 +28,6 @@ QA covers desktop and emulated landscape iPad touch, rotation, wrong and correct
 
 ## Asset tools
 
-All assets needed to play are checked in. Use a disposable branch for regeneration. `npm run placeholders` rewrites illustrated assets and development audio with Sharp and FFmpeg. Keep the checked-in recordings for normal builds. The musical numbers are instrumental with separate character narration. The monkey uses draft synthesized speech.
+All assets needed to play are checked in. Use a disposable branch for regeneration. `npm run placeholders` rewrites illustrated assets and development audio with Sharp and FFmpeg. Keep the checked-in recordings for normal builds. The musical numbers are instrumental with separate character narration. The monkey’s counting lines use edited words from the crocodile recording. Both rounds repeat the target number and animate a matching bunch on a wrong tap.
 
 For optional production rendering see `.env.example` and `scripts/generate-assets.ts`. Run `npm run assets` without keys to retain existing media. Configured providers can incur charges. Install FFmpeg, rembg and Rhubarb for the corresponding processing steps. Keep API keys out of Git and browser code.

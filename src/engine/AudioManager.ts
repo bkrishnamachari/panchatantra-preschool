@@ -66,6 +66,7 @@ class AudioManager {
     }
     this.speaker = lines[key].speaker
     this.music?.volume(musicVolume * 0.3)
+    this.ambient?.volume(0.025)
     const stem = base + 'voice/' + key
     const voice = new Howl({src: [stem + '.mp3'], preload: false})
     this.voice = voice
@@ -93,6 +94,7 @@ class AudioManager {
     this.cues = []
     previous?.unload()
     this.music?.volume(musicVolume)
+    this.ambient?.volume(0.13)
   }
 
   cue(): {speaker: string; value: string} | null {

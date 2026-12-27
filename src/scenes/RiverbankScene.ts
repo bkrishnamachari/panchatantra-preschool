@@ -46,7 +46,10 @@ export default function RiverbankScene(s: Stage) {
         gsap.fromTo(group, { rotation: -0.13 }, { rotation: 0, duration: 0.68, ease: 'elastic.out(1,0.28)', overwrite: true })
         if (performance.now() > hintUntil) {
           hintUntil = performance.now() + 2300
-          s.say(hints++ % 2 === 0 ? 'riverHint' : 'riverHint2')
+          const prompt = round === 0 ? 'riverHint' : 'threeHint'
+          s.say(prompt + (hints++ % 2 ? '2' : ''))
+          const example = berries.find((b,j) => !taken.has(j) && bunches[round][j] === round + 2)
+          if (example) gsap.fromTo(example.group, { angle: -9 }, { angle: 0, duration: 1, ease: 'elastic.out(1,0.25)', overwrite: 'auto' })
           gsap.fromTo(goal, { angle: -12 }, { angle: 0, duration: 1, ease: 'elastic.out(1,0.28)' })
         }
         return
@@ -92,6 +95,7 @@ export default function RiverbankScene(s: Stage) {
   function showRound() {
     busy = false
     caught = 0
+    hints = hintUntil = 0
     taken.clear()
     dots.forEach(dot => { dot.tint = '#fae0bf' })
     goal.text = String(round + 2)

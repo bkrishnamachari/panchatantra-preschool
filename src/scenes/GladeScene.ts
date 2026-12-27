@@ -1,6 +1,9 @@
-import { Container, Graphics } from 'pixi.js'
+import { Container, Graphics, Text } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
+
+import { audio } from '../engine/AudioManager'
+import verses from '../data/festival.json'
 
 const pigments = ['#ff961e', '#14ae78', '#5453ae', '#e34059']
 const rounds = [{ pot: 0, fan: 0 }, { pot: 1, fan: 2 }]
@@ -114,7 +117,6 @@ export default function GladeScene(s: Stage) {
     pots.forEach(p => { p.group.visible = false })
     fans[1].fan.tint = pigments[2]
     s.say('dance')
-    s.music('dance')
     // Animate wrappers so normal blinking and breathing continue throughout the dance.
     const choreography = gsap.timeline({ repeat: -1, yoyo: true })
     dancers.forEach((dancer, i) => {
@@ -143,21 +145,62 @@ export default function GladeScene(s: Stage) {
         .to(drop, { x:'-=37', y:'+=173', duration:0.72, ease:'none' }, i * 0.045)
         .to(drop, { alpha:0, duration:0.24 }, i * 0.045 + 0.48)
     }
+    let verse = -1
+    let action = 'clap'
+    const rhythm = s.button('rhythm', 'Clap!', () => {
+      document.body.dataset.echo = action
+      if (action === 'rain') {
+        rain.visible = !rain.visible
+        s.fx('splash')
+      }
+      respond()
+    })
+    function respond() {
+      gsap.fromTo(rhythm.scale, { x:0.88, y:0.88 }, { x:1, y:1, duration:0.42, ease:'back.out', overwrite:true })
+      fans.forEach(({group}, i) => {
+        const spread = action === 'flap' ? 1.28 : action === 'stomp' ? 0.82 : 1.12
+        gsap.fromTo(group.scale, { x:spread, y:spread }, {
+          x:1, y:1, delay:i*0.06, duration:0.52, ease:'back.out', overwrite:true
+        })
+      })
+    }
+    // Follow the audio clock so a suspended tab cannot race ahead of the voice.
+    function sing() {
+      const time = audio.musicTime('festival')
+      if (!verses[verse+1] || time < verses[verse+1].start) return
+      while (verses[verse+1] && time >= verses[verse+1].start) verse++
+      const cue = verses[verse]
+      if (cue.action !== 'echo') action = cue.action
+      if (action !== 'rain') rain.visible = true
+      const label = rhythm.children[1] as Text
+      label.text = action === 'rain' ? 'Rain on / off' : action[0].toUpperCase()+action.slice(1)+'!'
+      s.silentCaption(cue.text)
+      document.body.dataset.verse = String(verse)
+      respond()
+    }
+    gsap.ticker.add(sing)
     let finished = false
     function stop() {
+      gsap.ticker.remove(sing)
+      delete document.body.dataset.verse
+      delete document.body.dataset.echo
+      gsap.killTweensOf(rhythm.scale)
       choreography.kill()
       showers.kill()
     }
     s.root.once('destroyed', stop)
     function finish() {
-      if (finished) return
+      if (finished || s.root.destroyed) return
       finished = true
       stop()
+      rhythm.visible = false
       rain.visible = false
       s.music('forest')
       s.win()
     }
     s.button('skip', 'Continue', finish)
-    s.after(60, finish)
+    audio.playMusic('festival', finish)
+    // A missing track must never trap a child in the dance.
+    s.after(80, finish)
   }
 }

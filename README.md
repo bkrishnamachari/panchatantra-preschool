@@ -21,6 +21,8 @@ Help Chitranga find Munni’s Amma. Explore eight locations in any order, listen
 
 ## Play
 
+In Peacock’s Glade, paint the orange triangle and green circle to start the Monsoon Dance. Echo the ten spoken lines, clap or flap along, or tap the action button to make the peacocks respond. Try stopping the shower during the raindrop verse. Continue goes straight to the clue.
+
 Use a landscape browser and tap to enable sound. The nickname field is optional. Tap the illustrated goal for another listen or use the top caption to replay ordinary prompts. The stream’s last crossing needs sound. Tap the Map button to leave a game. Progress saves after each completed activity on this device. Returning players keep their completed locations and receive the corresponding new clues. Play Again clears the nickname and progress.
 
 No account, tracking, microphone or remote speech service is needed during play. A service worker caches the game on supported browsers after the first online visit. On iPad, use Safari’s Share menu to add the game to the Home Screen. Reopen online to pick up a new release.

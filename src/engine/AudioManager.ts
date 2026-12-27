@@ -5,7 +5,7 @@ type Cue = { start: number; end: number; value: string }
 type Line = { speaker: string; text: string }
 const lines: Record<string, Line> = dialogue
 const base = import.meta.env.BASE_URL + 'assets/audio/'
-const musicVolume = 0.48
+
 
 class AudioManager {
   private unlocked = false
@@ -31,18 +31,26 @@ class AudioManager {
     if (!this.paused) void Howler.ctx?.resume().catch(() => {})
   }
 
-  playMusic(key: string) {
+  private get musicVolume() { return this.theme === 'festival' ? 0.95 : 0.48 }
+
+  musicTime(key: string) {
+    return this.theme === key && this.music ? Number(this.music.seek()) || 0 : 0
+  }
+
+  playMusic(key: string, onEnd?: () => void) {
     if (!this.unlocked || (key === this.theme && this.music)) return
     this.theme = key
     this.music?.unload()
     const music = new Howl({
       src: [base + 'music/' + key + '.mp3'],
       loop: key === 'forest',
-      volume: musicVolume * (this.voice ? 0.3 : 1)
+      volume: this.musicVolume * (this.voice ? 0.3 : 1)
     })
     this.music = music
     if (key !== 'forest') music.once('end', () => {
-      if (this.music === music) this.playMusic('forest')
+      if (this.music !== music) return
+      this.playMusic('forest')
+      onEnd?.()
     })
     music.play()
   }
@@ -66,7 +74,7 @@ class AudioManager {
       return
     }
     this.speaker = lines[key].speaker
-    this.music?.volume(musicVolume * 0.3)
+    this.music?.volume(this.musicVolume * 0.3)
     this.ambient?.volume(0.025)
     const stem = base + 'voice/' + key
     const voice = new Howl({src: [stem + '.mp3'], preload: false})
@@ -94,7 +102,7 @@ class AudioManager {
     this.pending = undefined
     this.cues = []
     previous?.unload()
-    this.music?.volume(musicVolume)
+    this.music?.volume(this.musicVolume)
     this.ambient?.volume(0.13)
   }
 

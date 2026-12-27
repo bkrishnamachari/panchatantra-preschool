@@ -67,6 +67,8 @@ try{
     await page.screenshot({path:'qa-screenshots/walk-'+id+'.png'})
     if(id!=='stream')await tap(read('journey').skip)
     await wait('scene',id)
+    await wait('music','book-'+(ids.indexOf(id)+1))
+    await wait('musicMode','play')
     await tap(read('ui').home)
     await wait('journey','back-'+id)
     assert.equal(await page.evaluate(()=>document.body.dataset.speaker),'')

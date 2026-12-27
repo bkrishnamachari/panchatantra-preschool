@@ -1,3 +1,4 @@
+import {audio} from '../engine/AudioManager'
 import { getLevel } from '../store/level'
 import {Container,Graphics} from 'pixi.js'
 import {gsap} from 'gsap'
@@ -318,7 +319,7 @@ export default function OrchardScene(s:Stage){
       delete data.alphabet
       buttons.forEach(button=>button.destroy())
       skip.visible=hit.visible=false
-      s.music('forest');dance.kill()
+      audio.playLocation();dance.kill()
       for(const [i,bird] of birds.entries()){
         const [bx,by]=s.box('bird'+i)
         bird.angle=0;bird.position.set(bx,by)

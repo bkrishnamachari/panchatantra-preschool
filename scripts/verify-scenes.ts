@@ -194,6 +194,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
         }
         if(id==='orchard'){
           await page.waitForFunction(()=>document.body.dataset.target==='singSkip')
+          assert.equal(await page.evaluate(()=>document.body.dataset.music),'alphabet')
           if(round===1){
             await voice('letterB')
             await shoot('sing')
@@ -211,6 +212,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
             await page.waitForFunction(()=>!!document.body.dataset.replayedLetter)
           }
           await hit(id,'singSkip')
+          await page.waitForFunction(()=>document.body.dataset.music==='book-5')
         }
       }
       await scene('map')
@@ -258,11 +260,13 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     for (const key of ['pot1','fan2']) await hit('glade', key)
     await completeTrail('glade','pattern',2)
     await voice('dance')
+    await page.waitForFunction(()=>document.body.dataset.music==='festival')
     await page.waitForFunction(() => document.body.dataset.verse === '0')
     await hit('glade','rhythm')
     assert.equal(await page.evaluate(() => document.body.dataset.echo),'clap')
     await shoot('dance')
     await hit('glade','skip')
+    await page.waitForFunction(()=>document.body.dataset.music==='book-4'&&document.body.dataset.musicMode==='clue')
     await scene('map')
     assert.deepEqual((await data()).clues,['swishing_tail','orange_fur','bold_stripes','padded_paws'])
     await shoot('stripes')

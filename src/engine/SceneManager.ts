@@ -43,17 +43,18 @@ export class SceneManager{
   const extra=traveling ? trailPaths : []
   await Assets.load([...props,...paths,...extra])
   let walk:Stage|undefined
+  let musicOffset=0
   if(traveling && old && route) {
    walk=new Stage('journey',false,()=>{})
    this.app.stage.addChild(walk.root)
-   await journey(walk,route,!!returning,old.won)
+   musicOffset=await journey(walk,route,!!returning,old.won)
    walk.deactivate()
    old.root.visible=false
   }
   const reveal=id==='map'&&store.getState().clues.length===locations.length&&!!old?.won&&locations.includes(old.id)
   const s=this.current=new Stage(id,reveal,key=>void this.go(key))
   this.app.stage.addChild(s.root)
-  if(id!=='title')audio.playMusic('forest')
+  if(id!=='title')audio.enterScene(id,musicOffset)
   scenes[id](s)
   s.mount()
   if(old){

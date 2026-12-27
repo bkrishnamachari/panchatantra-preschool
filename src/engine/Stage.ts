@@ -98,7 +98,8 @@ export class Stage{
  win(){
   if(this.won)return
   this.won=true;earn(this.id);this.fx('good')
-  this.say(clueLine(this.id),()=>this.go('map'))
+  audio.playLocation(true)
+  this.after(.65,()=>this.say(clueLine(this.id),()=>this.go('map')))
  }
  deactivate(){this.root.eventMode="none";this.timers.forEach(t=>t.kill())}
  destroy(){

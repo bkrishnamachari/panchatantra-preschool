@@ -213,7 +213,7 @@ export function journey(s:Stage,route:string,home:boolean,won:boolean){
     return dot
   })
   s.mount()
-  return new Promise<void>(resolve=>{
+  return new Promise<number>(resolve=>{
     let done=false
     const progress={seconds:start}
     const clock=gsap.to(progress,{seconds:duration+5,duration:duration-start+5,ease:'none',onComplete:finish})
@@ -225,8 +225,10 @@ export function journey(s:Stage,route:string,home:boolean,won:boolean){
       s.root.eventMode='none'
       delete document.body.dataset.journey
       delete document.body.dataset.speaker
-      audio.playMusic('forest')
-      resolve()
+      // Outward mixes start the location recording at 5.5 seconds.
+      // Continue at that position, or play from the top after an early skip.
+      const elapsed=audio.musicTime(key) || Math.min(progress.seconds,duration)
+      resolve(home ? 0 : Math.max(0,Math.min(duration,elapsed)-5.5))
     }
     function update(){
       if(done||gsap.globalTimeline.paused())return

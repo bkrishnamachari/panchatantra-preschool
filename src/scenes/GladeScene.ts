@@ -218,7 +218,6 @@ export default function GladeScene(s: Stage) {
       stop()
       rhythm.visible = false
       rain.visible = false
-      s.music('forest')
       s.win()
     }
     s.button('skip', 'Continue', finish)

@@ -39,7 +39,7 @@ Choose Easy, Medium or Hard on the name screen. Easy is the default. Tap the Lev
 
 ## Take the forest trail
 
-Choose a sign to follow Chitranga and Munni. Each 14½-second walk opens with a variation on the flute and percussion theme, then a different encounter. Tap the fluttering companion to invite little friends along. Skip jumps to the destination. After the activity, listen to the pair talk about the clue on their walk back. A completed sign shows the friend you met. Returning to that location plays a shorter instrumental introduction.
+Choose a sign to follow Chitranga and Munni. Each 14½-second walk opens with a variation on the flute and percussion theme, then blends into the destination’s Songbook tune at 5½ seconds. The tune continues more quietly during play, drops under speech, and returns to its opening phrase for the clue. The peacock dance and spoken alphabet have their own backing tracks. Tap the fluttering companion to invite little friends along. Skip jumps to the destination. After the activity, listen to the pair talk about the clue on their walk back. A completed sign shows the friend you met. Returning to that location plays a shorter instrumental introduction.
 
 Tap Map mid-game for a three-second trip home without hearing an unearned clue. The game keeps progress for completed locations only.
 
@@ -77,7 +77,7 @@ Browser checks visit all scenes on desktop and emulated iPad, check saved progre
 
 ## Media notes
 
-The welcome, monsoon and alphabet tracks use instrumental music with spoken dialogue or visual prompts. The orchard shows the whole alphabet. Matching targets draw from the available spoken letters (A B C D E F G H I L M N O R S T U X). Other letters appear as comparison choices. The stream teaches B, M and S. The monkey’s counting lines use edited words from the crocodile recording. Some character voices vary between takes. Several ambient interactions share short feedback sounds.
+The welcome, monsoon and alphabet tracks use instrumental music with spoken dialogue or visual prompts. The orchard highlights and speaks each letter. Matching targets draw from the available spoken letters (A B C D E F G H I L M N O R S T U X). Other letters appear as comparison choices. The stream teaches B, M and S. The monkey’s counting lines use edited words from the crocodile recording. Some character voices vary between takes. Several ambient interactions share short feedback sounds.
 
 The game ships with its assets. Use a disposable branch for regeneration. `npm run placeholders` rewrites the artwork and creates missing development audio with Sharp and FFmpeg. Keep the checked-in recordings for ordinary builds. For optional paid renderers see `.env.example` and `scripts/generate-assets.ts`. Running `npm run assets` without keys retains existing media. Install FFmpeg, rembg and Rhubarb for the corresponding processing steps. Never put provider credentials in Git or browser code.
 

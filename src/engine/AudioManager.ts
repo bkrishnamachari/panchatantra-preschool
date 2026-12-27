@@ -7,7 +7,17 @@ const lines: Record<string, Line> = dialogue
 const base = import.meta.env.BASE_URL + 'assets/audio/'
 
 
+// The Songbook uses 0 for the walk and 1–8 for the eight places.
+const themes:Record<string,string> = {
+  river:'book-1', courtyard:'book-2', pond:'book-3', glade:'book-4',
+  orchard:'book-5', stream:'book-6', hollow:'book-7', canopy:'book-8'
+}
+type MusicMode = 'normal' | 'play' | 'clue'
+
 class AudioManager {
+  private mode: MusicMode = 'normal'
+  private locationTheme = 'forest'
+
   private unlocked = false
   private paused = false
   private ambient?: Howl
@@ -31,26 +41,48 @@ class AudioManager {
     if (!this.paused) void Howler.ctx?.resume().catch(() => {})
   }
 
-  private get musicVolume() { return (this.theme === 'festival' || /^(trip|back)-/.test(this.theme)) ? 0.95 : 0.48 }
+  enterScene(scene:string, offset=0) {
+    this.locationTheme = themes[scene] ?? 'forest'
+    this.playLocation(false,offset)
+  }
+
+  playLocation(celebrate=false, offset=0) {
+    const mode = this.locationTheme==='forest' ? 'normal' : celebrate ? 'clue' : 'play'
+    this.playMusic(this.locationTheme, undefined, offset, mode)
+  }
+
+  private get musicVolume() {
+    if (this.mode === 'play') return 0.38
+    if (this.mode === 'clue') return 0.8
+    return (this.theme === 'festival' || /^(trip|back)-/.test(this.theme)) ? 0.95 : 0.48
+  }
 
   musicTime(key: string) {
     return this.theme === key && this.music ? Number(this.music.seek()) || 0 : 0
   }
 
-  playMusic(key: string, onEnd?: () => void, startAt = 0) {
-    if (!this.unlocked || (key === this.theme && this.music)) return
+  playMusic(key: string, onEnd?: () => void, startAt = 0, mode:MusicMode = 'normal') {
+    if (!this.unlocked || (key === this.theme && mode === this.mode && this.music)) return
+    this.mode = mode
     this.theme = key
+    document.body.dataset.music = key
+    document.body.dataset.musicMode = mode
+    const loop = key === 'forest' || mode === 'play'
     this.music?.unload()
     const music = new Howl({
       src: [base + 'music/' + key + '.mp3'],
-      loop: key === 'forest',
+      loop,
       volume: this.musicVolume * (this.voice ? 0.3 : 1)
     })
     this.music = music
-    if (key !== 'forest') music.once('end', () => {
+    if (mode !== 'normal') music.once('loaderror', () => {
+      if (this.music === music) this.playMusic('forest')
+    })
+    if (!loop) music.once('end', () => {
       if (this.music !== music) return
-      this.playMusic('forest')
-      onEnd?.()
+      if (onEnd) onEnd()
+      else if (key === 'alphabet') this.playLocation()
+      else this.playMusic('forest')
     })
     const track = music.play()
     if (startAt > 0) music.seek(startAt, track)

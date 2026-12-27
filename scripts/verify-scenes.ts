@@ -95,6 +95,18 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
           else await jump.click()
           await scene(id)
         }
+        if (id==='river') {
+          const row:number[]=await page.evaluate(()=>JSON.parse(document.body.dataset.bunches!))
+          assert.deepEqual([...row].sort(),[1,2,2,2,3])
+          assert.equal(row.join('')==='21232'||row.join('')==='23212',!touch)
+          for(const key of ['monkeyPlay','monkeyPlay','crocPlay','countAlong']) await hit(id,key)
+          await page.waitForTimeout(1050)
+          await hit(id,'crocPlay')
+          await page.waitForTimeout(680)
+          await shoot('river-friends')
+          const progress = await page.evaluate(()=>JSON.parse(localStorage.getItem('champaka-v1') ?? 'null')?.state.completedGames ?? [])
+          assert.deepEqual(progress,touch?['river','glade','hollow']:[])
+        }
         await shoot(id)
         const ambient = ['butterfly','frog','flower','wheel','mango','log','tail'].find(key => layouts[id][key])
         assert(ambient)

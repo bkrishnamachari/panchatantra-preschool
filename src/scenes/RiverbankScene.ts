@@ -2,23 +2,36 @@ import { Container, Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
 
-const bunches = [
+import { store } from '../store/gameStore'
+import { riverFriends } from './RiverFriends'
+
+const firstVisit = [
   [2, 1, 2, 3, 2],
   [1, 3, 2, 3, 3]
 ]
 
 export default function RiverbankScene(s: Stage) {
-  const [mx, my, mw] = s.box('monkey')
-  const [cx, cy, cw] = s.box('croc')
+  const revisiting = store.getState().completedGames.includes('river')
+  const bunches = firstVisit.map((row,r) => {
+    if (!revisiting) return row
+    const fresh = [...row]
+    for (let i=fresh.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1))
+      ;[fresh[i],fresh[j]]=[fresh[j],fresh[i]]
+    }
+    if (fresh.every((n,i)=>(n===r+2)===(row[i]===r+2))) fresh.push(fresh.shift()!)
+    return fresh
+  })
   const [bx, by, bw, bh] = s.box('basket')
-  s.puppet('monkey', mx, my, mw)
-  s.puppet('croc', cx, cy, cw)
+  const cheer = riverFriends(s,()=>speaking||busy,splash)
   const basket = s.prop('basket', bx, by, bw, bh)
   const [gx, gy, gw, gh] = s.box('goal')
   s.panel(gx, gy, gw, gh, '#fff1c9')
   const goal = s.text('2', gx - 115, gy, 122, '#613371')
   const dots = [0, 1, 2].map(i => s.root.addChild(new Graphics())
     .circle(gx + i * 68, gy, 26).fill('#ffffff').stroke({ color: '#a585ac', width: 4 }))
+  // The little fruit show the requested quantity. The three dots track baskets caught.
+  const sample = [0,1,2].map(i=>s.prop('berry1',...s.box('sample'+i)))
   let round = 0
   let caught = 0
   let flying = 0
@@ -38,6 +51,9 @@ export default function RiverbankScene(s: Stage) {
     }
     speaking=true
     const current=round
+    sample.forEach((p,i)=>{
+      if(p.visible) gsap.fromTo(p,{y:s.box('sample'+i)[1]},{y:s.box('sample'+i)[1]-32,duration:.21,repeat:1,yoyo:true,delay:i*.49,overwrite:true})
+    })
     s.say(key,()=>{
       speaking=false
       const next=pending
@@ -76,6 +92,7 @@ export default function RiverbankScene(s: Stage) {
         }
         return
       }
+      cheer(round)
       taken.add(i)
       flying++
       s.fx('good')
@@ -121,7 +138,14 @@ export default function RiverbankScene(s: Stage) {
     hints = hintUntil = 0
     taken.clear()
     dots.forEach(dot => { dot.tint = '#fae0bf' })
+    document.body.dataset.bunches = JSON.stringify(bunches[round])
     goal.text = String(round + 2)
+    sample.forEach((p,i)=>{
+      gsap.killTweensOf(p)
+      p.visible = i < round+2
+      p.x = gx + (i-(round+1)/2)*94
+      p.y = s.box('sample'+i)[1]
+    })
     berries.forEach(({ group, stamp, fruit, x, y }, i) => {
       group.visible = true
       group.position.set(x, y)
@@ -136,7 +160,7 @@ export default function RiverbankScene(s: Stage) {
     replay()
     const current=round
     s.after(round===0?1.05:1.65,()=>{
-      if(busy||current!==round)return
+      if(busy||current!==round||revisiting||taken.size)return
       const example=berries.find((_,i)=>!taken.has(i)&&bunches[round][i]===round+2)
       if(example)gsap.fromTo(example.group.scale,{x:1,y:1},{x:1.16,y:1.16,duration:.28,yoyo:true,repeat:3,overwrite:true})
     })
@@ -156,5 +180,7 @@ export default function RiverbankScene(s: Stage) {
     }
   }
   s.hit('goal', replay)
+  s.hit('countAlong', replay)
+  s.root.once('destroyed',()=>{delete document.body.dataset.bunches})
   showRound()
 }

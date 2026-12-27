@@ -10,7 +10,7 @@ Help Chitranga find Munni’s Amma. Explore eight locations in any order, listen
 
 | Location | What children do | Clue |
 | --- | --- | --- |
-| Jamun Riverbank | Find bunches of two and three berries | Swishing tail |
+| Jamun Riverbank | Count along with bouncing jamuns and find bunches of two and three | Swishing tail |
 | Potter’s Courtyard | Sort scarves and pots into three, four and six colored baskets | Orange fur |
 | Lotus Pond | Match numbers and dots behind six, eight and twelve buds | Bold stripes |
 | Peacock’s Glade | Paint two fans and join the Monsoon Dance | Padded paws |
@@ -28,6 +28,8 @@ Tap Map mid-game for a three-second trip home without hearing an unearned clue. 
 After the reunion, open **Forest Orchestra**. Tap the elephant, monkey, peacock or owl to add sounds to an eight-beat pattern. Change the tempo, clear the pattern, or go back to the reunion. To revisit the orchestra after finishing the story, tap the completed thought bubble at the crossroads.
 
 ## Play
+
+At Jamun Riverbank, tap the little fruit above the number to count again. Tap the monkey, wait for him to land, then tap the crocodile for a surprise. After earning the clue, come back for shuffled bunches and try finding them before asking for help.
 
 In Peacock’s Glade, paint the orange triangle and green circle to start the Monsoon Dance. Echo the ten spoken lines, clap or flap along, or tap the action button to make the peacocks respond. Try stopping the shower during the raindrop verse. Continue goes straight to the clue.
 

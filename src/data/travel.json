@@ -3,30 +3,6 @@
     "duration": 14.5,
     "cues": [
       {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
-      {
         "start": 8.695,
         "end": 10.93,
         "text": "Oh! A blue doggy!",
@@ -60,30 +36,6 @@
   "trip-river": {
     "duration": 14.5,
     "cues": [
-      {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
       {
         "start": 8.695,
         "end": 10.923,
@@ -119,30 +71,6 @@
     "duration": 14.5,
     "cues": [
       {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
-      {
         "start": 8.695,
         "end": 10.933,
         "text": "Who's singing in the pond?",
@@ -176,30 +104,6 @@
   "trip-glade": {
     "duration": 14.5,
     "cues": [
-      {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
       {
         "start": 8.695,
         "end": 10.92,
@@ -235,30 +139,6 @@
     "duration": 14.5,
     "cues": [
       {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
-      {
         "start": 8.695,
         "end": 10.93,
         "text": "A mango for me?",
@@ -292,30 +172,6 @@
   "trip-stream": {
     "duration": 14.5,
     "cues": [
-      {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
       {
         "start": 8.695,
         "end": 10.923,
@@ -351,30 +207,6 @@
     "duration": 14.5,
     "cues": [
       {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
-      {
         "start": 8.695,
         "end": 10.929,
         "text": "Who said, hoo, hoo?",
@@ -408,30 +240,6 @@
   "trip-canopy": {
     "duration": 14.5,
     "cues": [
-      {
-        "start": 0.425,
-        "end": 2.198,
-        "text": "Off we go, you and me!",
-        "speaker": "deer"
-      },
-      {
-        "start": 2.425,
-        "end": 4.216,
-        "text": "Past the flowers, past the tree!",
-        "speaker": "deer"
-      },
-      {
-        "start": 4.425,
-        "end": 6.209,
-        "text": "Paws and hooves upon the ground,",
-        "speaker": "deer"
-      },
-      {
-        "start": 6.425,
-        "end": 8.199,
-        "text": "Somewhere Amma will be found!",
-        "speaker": "deer"
-      },
       {
         "start": 8.695,
         "end": 10.937,

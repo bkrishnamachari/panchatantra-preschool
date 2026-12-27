@@ -11,7 +11,11 @@ const ids=['river','courtyard','pond','glade','orchard','stream','hollow','canop
 for(const id of ids)for(const prefix of ['trip-','back-']){
   const key=(prefix+id) as keyof typeof tracks
   const track=tracks[key]
-  assert.equal(track.cues.length,prefix==='trip-'?6:2)
+  assert.equal(track.cues.length,2)
+  if(prefix==='trip-'){
+    assert(track.cues[0].start>=8.5)
+    assert.deepEqual(track.cues.map(c=>c.speaker),['baby','deer'])
+  }
   assert(readFileSync('dist/assets/audio/music/'+key+'.mp3').length>10000)
   let cursor=0
   for(const cue of track.cues){
@@ -45,9 +49,9 @@ try{
     await wait('scene','map')
     await tap(signs[id])
     await wait('journey','trip-'+id)
+    await page.waitForTimeout(500)
+    assert.equal(await page.evaluate(()=>document.body.dataset.speaker),'')
     if(id==='river'){
-      // A repeat should start just before the final line of the rhyme.
-      await wait('speaker','deer')
       await page.setViewportSize({width:768,height:1024})
       await page.locator('#rotate').waitFor({state:'visible'})
       await page.waitForTimeout(900)

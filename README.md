@@ -1,33 +1,50 @@
 # Panchatantra Preschool · The Forest of Friends
 
-Help Chitranga reunite Munni with her Amma. Pick numbered jamun berries, paint peacock fans, and finish the owl’s bedtime poem. The games can be explored in any order. A child can listen, try again and collect clues at their own pace.
+[Play the storybook](https://panchatantra-forest-friends.bhaskark2.chatgpt.site/)
+
+Help Chitranga find Munni’s Amma. Explore eight locations in any order, listen to the animals and collect a clue at each stop. Tap the thought bubble to hear the latest clue. The last clue unlocks the reunion in the bamboo grove.
 
 ![The Forest of Friends](docs/cover.png)
 
-## Play locally
+## Eight stops on the trail
 
-Use Node.js 24. Run `npm ci`, then `npm run dev`. For offline play use `npm run build` and `npm run preview`. Serve the contents of `dist/` over HTTPS on a tablet. In Safari, open in landscape and use Share → Add to Home Screen. Let the first visit finish caching before disconnecting.
+| Location | What children do | Clue |
+| --- | --- | --- |
+| Jamun Riverbank | Find bunches of two and three berries | Swishing tail |
+| Potter’s Courtyard | Sort scarves and pots into three, four and six colored baskets | Orange fur |
+| Lotus Pond | Match numbers and dots behind six, eight and twelve buds | Bold stripes |
+| Peacock’s Glade | Paint two fans and join the Monsoon Dance | Padded paws |
+| Mango Orchard | Raise the water with lettered pebbles and follow an animated A–Z chorus | Round ears |
+| Stepping-Stone Stream | Cross three times using letters, pictures and finally sound alone | Whiskers |
+| Owl’s Hollow | Finish four rhymes and hear the bedtime poem | Pink nose |
+| Banyan Canopy | Pair letters, collect mangoes and wake the sleepy lion | Four strong legs and a proud purr |
 
-Tap to enter and enable audio. A nickname is optional. Tap the number, shape example or story word for another listen. The large top caption replays ordinary dialogue. Try the frog, flower and butterfly in each picture. The Map button lets a child leave a game. Completed games and the nickname stay in local storage on this device. Play Again at the reunion clears them. No account, tracking, microphone or remote speech service is used during play.
+## Play
 
-## Project layout
+Use a landscape browser and tap to enable sound. The nickname field is optional. Tap the illustrated goal for another listen or use the top caption to replay ordinary prompts. The stream’s last crossing needs sound. Tap the Map button to leave a game. Progress saves after each completed activity on this device. Returning players keep their completed locations and receive the corresponding new clues. Play Again clears the nickname and progress.
+
+No account, tracking, microphone or remote speech service is needed during play. A service worker caches the game on supported browsers after the first online visit. On iPad, use Safari’s Share menu to add the game to the Home Screen. Reopen online to pick up a new release.
+
+## Run locally
+
+Use Node.js 24. Run `npm ci` and `npm run dev`. To try offline mode use `npm run build` and `npm run preview`. A static host should serve the complete `dist/` directory over HTTPS.
 
 | Path | Contents |
 | --- | --- |
 | src/engine | PixiJS 8, GSAP, scene switching, lip cues, touch regions and Howler playback |
-| src/scenes and src/data | Six story scenes, game rules, hitboxes, dialogue and layouts |
-| src/store | Persisted Zustand progress |
-| public/assets | Layered artwork, original instrumental music, effects, English speech and timing files |
-| scripts | Artwork, placeholder and optional production renderers, Playwright QA |
+| src/scenes and src/data | Eleven scenes, gameplay, dialogue, touch regions and layouts |
+| src/store | Local Zustand storage, clue mapping and migration |
+| public/assets | Layered artwork, original music, effects, English speech and timing files |
+| scripts | Art and voice tools, optional production renderers and Playwright QA |
 
-## Check the game
+## Verify
 
-Run `npx playwright install chromium`, `npm run build`, then `npm run test:qa`. Set `QA_CANVAS=1` for the Pixi canvas backend on slow software GPUs. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a specific browser binary. Screenshots land in `qa-screenshots/`. Use `?debug=true` for hitboxes, scene jumps and clue unlock. Debug changes affect local progress.
+Run `npx playwright install chromium`, `npm run build`, then `npm run test:qa`. Set `QA_CANVAS=1` for Pixi’s canvas backend on slow software GPUs. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a particular Chromium binary. Screenshots land in `qa-screenshots/`. Use `?debug=true` for hitboxes, scene jumps and clue unlock. Debug changes affect local progress.
 
-QA covers desktop and emulated landscape iPad touch, rotation, wrong and correct answers, offline reload, the three clues, the reunion and replay. Emulation does not validate physical iPad Safari audio policies or real preschool playtime.
+Browser checks visit all scenes on desktop and emulated iPad, check saved progress migration and rotation, then reload offline and play through the eight activities to the finale and restart. The tests skip the remainder of each musical interlude. Physical iPad Safari and playtime with preschoolers need separate testing.
 
-## Asset tools
+## Media notes
 
-All assets needed to play are checked in. Use a disposable branch for regeneration. `npm run placeholders` rewrites illustrated assets and development audio with Sharp and FFmpeg. Keep the checked-in recordings for normal builds. The musical numbers are instrumental with separate character narration. The monkey’s counting lines use edited words from the crocodile recording. Both rounds repeat the target number and animate a matching bunch on a wrong tap.
+The welcome, monsoon and alphabet tracks use instrumental music with spoken dialogue or visual prompts. The orchard shows the whole alphabet. Matching targets draw from the available spoken letters (A B C D E F G H I L M N O R S T U X). Other letters appear as comparison choices. The stream teaches B, M and S. The monkey’s counting lines use edited words from the crocodile recording. Some character voices vary between takes. Several ambient interactions share short feedback sounds.
 
-For optional production rendering see `.env.example` and `scripts/generate-assets.ts`. Run `npm run assets` without keys to retain existing media. Configured providers can incur charges. Install FFmpeg, rembg and Rhubarb for the corresponding processing steps. Keep API keys out of Git and browser code.
+The game ships with its assets. Use a disposable branch for regeneration. `npm run placeholders` rewrites the artwork and creates missing development audio with Sharp and FFmpeg. Keep the checked-in recordings for ordinary builds. For optional paid renderers see `.env.example` and `scripts/generate-assets.ts`. Running `npm run assets` without keys retains existing media. Install FFmpeg, rembg and Rhubarb for the corresponding processing steps. Never put provider credentials in Git or browser code.

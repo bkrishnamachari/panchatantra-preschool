@@ -1,0 +1,106 @@
+import {Container,Graphics} from 'pixi.js'
+import {gsap} from 'gsap'
+import type {Stage} from '../engine/Stage'
+const colors=['#ef3545','#ffbd13','#4546ba','#06986a','#ed67ab','#13b8d7']
+export default function CourtyardScene(s:Stage){
+ const [x,y,w]=s.box('jackal')
+ const host=s.puppet('jackal',x,y,w)
+ const cast=['deer','baby'].map(k=>{const [xx,yy,ww]=s.box(k);return s.puppet(k,xx,yy,ww,false)})
+ const puff=(xx:number,yy:number,color:string,n:number)=>{
+  for(let i=0;i<n;i++){
+   const dot=s.root.addChild(new Graphics()).circle(0,0,6+Math.random()*18).fill(color)
+   dot.position.set(xx,yy)
+   gsap.to(dot,{x:xx+Math.random()*240-120,y:yy-60-Math.random()*180,alpha:0,duration:.8,onComplete:()=>dot.destroy()})
+  }
+ }
+ for(const [i,key] of ['wheel','vat','pigeon','marigolds'].entries()){
+  const art=s.prop(key,...s.box(key)),{x,y}=art
+  let animating=false
+  s.hit(key,()=>{
+   if(animating)return
+   animating=true;s.after(1.4,()=>animating=false)
+   s.fx(['tap','boing','flute','chime'][i])
+   if(i===0){
+    gsap.fromTo(art.scale,{x:Math.abs(art.scale.x)},{x:-Math.abs(art.scale.x),duration:.15,yoyo:true,repeat:5})
+    gsap.fromTo(art,{angle:10},{angle:0,duration:1.2,ease:'elastic.out'})
+    puff(x,y-35,'#bb592d',9)
+   }else if(i===1){
+    const bubble=s.root.addChild(new Graphics()).circle(0,0,66).fill({color:'#88caff',alpha:.48}).stroke({color:'#6473e3',width:6}).circle(-18,-27,12).fill('#ffffff')
+    bubble.position.set(x,y-40)
+    gsap.to(bubble,{y:y-325,x:x+95,alpha:0,duration:1.36,onComplete:()=>bubble.destroy()})
+   }else if(i===2){
+    gsap.to(art,{x:x-200,y:y-85,angle:-24,duration:.55,yoyo:true,repeat:1})
+   }else gsap.fromTo(art,{angle:15},{angle:0,duration:1.2,ease:'elastic.out'})
+  })
+ }
+ let round=0,locked=false
+ const [lx,ly,lw,lh]=s.box('stage')
+ s.panel(lx,ly,lw,lh)
+ const counter=s.text('',lx,ly,54)
+ const data=document.body.dataset
+ const chooseRound=()=>{
+  const n=[3,4,6][round],order=[...Array(n).keys()]
+  for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*i);[order[j],order[i]]=[order[i],order[j]]}
+  const prefix='c'+n
+  let picked=-1,left=n
+  const board=s.root.addChild(new Container()),items:Container[]=[],rings:Graphics[]=[]
+
+  const active=()=>!locked&&!board.destroyed
+  counter.text='Round '+(round+1)+' / 3'
+  data.round=String(round+1);data.sort=JSON.stringify(order);data.ready='yes'
+  function hint(group:Container){
+   gsap.fromTo(group,{angle:7},{angle:0,duration:.6,ease:'elastic.out',overwrite:true})
+   s.say('sortHint')
+  }
+  for(let i=0;i<n;i++){
+   const item=prefix+'item'+i,bin=prefix+'bin'+i
+   const [ix,iy,iw]=s.box(item),[bx,by,bw]=s.box(bin)
+   const group=board.addChild(new Container());items.push(group);group.position.set(ix,iy)
+   group.addChild(new Graphics()).circle(0,0,iw*.48).fill({color:0xfff2c9,alpha:.91}).stroke({color:0xb56b3a,width:6})
+   const ring=group.addChild(new Graphics()).circle(0,0,iw*.49).fill('#fffde0').stroke({width:11,color:'#ffce24'})
+   ring.visible=false;rings.push(ring)
+   const scarf=(i+round)%2===0
+   const cloth=group.addChild(s.prop(scarf?'scarf':'pot',0,0,iw*.94,iw*.94))
+   cloth.tint=colors[order[i]];cloth.angle=i%2?10:-10
+   if(round===2){
+    const motif=group.addChild(new Graphics())
+    for(let j=-1;j<2;j++)motif.star(j*35,scarf?0:33,5,14,7).fill('#fff2bc').stroke({color:'#6b3534',width:2})
+   }
+   const target=board.addChild(new Container());target.position.set(bx,by)
+   target.addChild(s.prop('basket',0,0,bw,bw))
+   target.addChild(new Graphics()).roundRect(-bw*.32,-16,bw*.64,bw*.31,19).fill(colors[i]).stroke({width:9,color:'#fff8e6'})
+   s.hit(item,()=>{
+    if(!active()||!group.visible)return
+    s.fx('tap');picked=i;rings.forEach((r,k)=>r.visible=k===i)
+    gsap.fromTo(group.scale,{x:.88,y:.88},{x:1,y:1,duration:.32,ease:'back.out'})
+   })
+   s.hit(bin,()=>{
+    if(!active())return
+    if(order[picked]!==i)return hint(target)
+    locked=true;data.ready='no';s.fx('tap');left--
+    const obj=items[picked];rings[picked].visible=false;picked=-1
+    board.addChild(obj)
+    gsap.to(obj,{x:bx,y:by,angle:0,duration:.54,ease:'sine.inOut'})
+    gsap.to(obj.scale,{x:.3,y:.3,duration:.55})
+    s.after(.56,()=>{obj.visible=false;puff(bx,by,colors[i],6);s.fx('good')})
+    const advance=()=>{
+     if(left){locked=false;data.ready='yes';return}
+     board.destroy({children:true});round++
+     if(round<3){locked=false;chooseRound();s.say('courtyardStart');return}
+     counter.text='All tidy!'
+     puff(x,y,'#586bec',28)
+     gsap.to(host,{angle:24,y:y+39,duration:.48,yoyo:true,repeat:1})
+     s.after(1,()=>{
+      gsap.to(host,{x:2160,duration:2.6,ease:'sine.in'})
+      gsap.to(host,{y:y-46,duration:.22,repeat:11,yoyo:true})
+      cast.forEach(c=>gsap.to(c,{angle:-9,yoyo:true,duration:.46,repeat:3}))
+     })
+     s.say('courtyardEnd',()=>s.win())
+    }
+    s.say(left%2?'sortGood':'sortGood2',()=>s.after(.15,advance))
+   })
+  }
+ }
+ chooseRound()
+ s.say('courtyardIntro',()=>s.say('courtyardStart'))
+}

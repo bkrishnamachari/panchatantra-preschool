@@ -1,21 +1,30 @@
 import { Container, Graphics, ColorMatrixFilter } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
-import { store } from '../store/gameStore'
+import { store,clueLine } from '../store/gameStore'
 
 const ink='#653b29'
 const paper='#fffbee'
 const locations=[
-  {id:'river',name:'Jamun Riverbank',icon:'berry',accent:'#7a3e8e'},
-  {id:'glade',name:'Peacock’s Glade',icon:'peacock',accent:'#147c71'},
-  {id:'hollow',name:'Owl’s Hollow',icon:'owl',accent:'#3b488a'},
+  {id:'river',name:'Jamun Riverbank',icon:'berry',accent:'#784393'},
+  {id:'courtyard',name:'Potter’s Courtyard',icon:'scarf',accent:'#db6443'},
+  {id:'pond',name:'Lotus Pond',icon:'lotusPink',accent:'#297f91'},
+  {id:'glade',name:'Peacock’s Glade',icon:'peacock',accent:'#16846a'},
+  {id:'orchard',name:'Mango Orchard',icon:'fruitMatch',accent:'#c46620'},
+  {id:'stream',name:'Stepping-Stone Stream',icon:'elephant',accent:'#2e93b1'},
+  {id:'hollow',name:'Owl’s Hollow',icon:'owl',accent:'#555b9b'},
+  {id:'canopy',name:'Banyan Canopy',icon:'canopyLeaf',accent:'#5a8233'}
 ]
-
 /** All clue combinations are meaningful, including purr-first playthroughs. */
 function portrait(s:Stage,x:number,y:number,size:number,clues:string[]) {
-  const complete=clues.length===3
+  const complete=clues.length===locations.length
   const group=s.root.addChild(new Container())
   group.position.set(x,y)
+  if(clues.includes('swishing_tail')&&!complete){
+    const tail=group.addChild(new Graphics()).moveTo(0,0).bezierCurveTo(134,33,169,-27,177,-134).quadraticCurveTo(230,-143,243,-74).bezierCurveTo(253,89,112,107,0,58).fill(clues.includes('orange_fur')?'#ff9320':'#bc694a').stroke({color:ink,width:11})
+    tail.position.set(size*.12,size*.26);tail.scale.set(size/600)
+    gsap.to(tail,{angle:-23,repeat:-1,yoyo:true,duration:.84,ease:'sine.inOut'})
+  }
   const puppet=group.addChild(s.puppet(complete?'tiger':'deer',0,0,size,false))
   if(clues.includes('orange_fur') && !complete) {
     const dye=new ColorMatrixFilter()
@@ -30,12 +39,22 @@ function portrait(s:Stage,x:number,y:number,size:number,clues:string[]) {
   const inkLayer=group.addChild(new Graphics())
   inkLayer.scale.set(size/600)
   for(const side of [-1,1]){
+    if(!complete){
+      if(clues.includes('round_ears'))inkLayer.circle(side*172,-162,59).fill('#fb9e43').stroke({color:ink,width:9}).circle(side*172,-162,34).fill('#ffb297')
+      if(clues.includes('padded_paws')){
+        const xx=side*103
+        inkLayer.ellipse(xx,221,58,51).fill('#ffe9b4').stroke({color:ink,width:8}).ellipse(xx,236,26,17).fill('#d57378')
+        for(let i=-1;i<2;i++)inkLayer.circle(xx+24*i,211-8*(1-Math.abs(i)),10).fill('#d57378')
+      }
+      if(clues.includes('ticklish_whiskers'))for(let i=-1;i<2;i++)inkLayer.moveTo(side*76,14+i*12).lineTo(side*252,10+i*45).stroke({color:ink,width:6,cap:'round'})
+      if(clues.includes('pink_nose'))inkLayer.ellipse(0,-15,32,20).fill('#ff8091').stroke({color:ink,width:5})
+    }
     if(clues.includes('bold_stripes') && !complete) {
       for(const [xx,yy] of [[169,-105],[179,-57],[179,-8],[127,146]]){
         inkLayer.poly([side*xx,yy-13,side*(xx-72),yy+13,side*xx,yy+20]).fill('#402837')
       }
     }
-    if(clues.includes('loud_purr')){
+    if(clues.includes('strong_legs_purr')){
       for(let i=0;i<2;i++){
         const radius=(252+i*43)*side
         inkLayer.moveTo(radius,-59).quadraticCurveTo(radius+side*47,2,radius,54)
@@ -76,7 +95,7 @@ export function thoughtBubble(s:Stage, clues:string[], morph:boolean) {
 
 export default function MapScene(s:Stage) {
   const {clues,completedGames}=store.getState()
-  const reveal=s.reveal && clues.length===3
+  const reveal=s.reveal && clues.length===locations.length
   let leaving=false
   const go=(key:string)=>{
     if(leaving) return
@@ -94,29 +113,34 @@ export default function MapScene(s:Stage) {
   }
   const thought=thoughtBubble(s,clues,!!clues.length)
   s.hit('thought',()=>{
-    if(clues.length===3) return go('finale')
+    if(clues.length===locations.length) return go('finale')
     gsap.fromTo(thought.scale,{x:0.8,y:0.8},{x:1,y:1,duration:0.5,ease:'back.out',overwrite:true})
-    s.say(clues.length===0?'guess':clues.at(-1)==='orange_fur'?'orange':clues.at(-1)==='loud_purr'?'purr':'stripes')
+    s.say(completedGames.length?clueLine(completedGames.at(-1)!):'guess')
   })
-  const [px,py,pw,ph]=s.box('post')
+  const [cx,cy,cw,ch]=s.box('progress')
+  s.panel(cx,cy,cw,ch)
+  for(let i=0;i<8;i++)s.root.addChild(new Graphics()).star(cx+(i-3.5)*40,cy,5,19,10).fill(i<clues.length?'#fcac19':'#ecdcb8').stroke({color:i<clues.length?'#b45221':'#cfb68f',width:3})
+  for(let col=0;col<2;col++){
+  const [px,py,pw,ph]=s.box('post'+col)
   const post=s.root.addChild(new Graphics())
   post.position.set(px,py)
   post.ellipse(0,ph/2,pw,21).fill({color:'#143833',alpha:0.28})
     .roundRect(-pw/2,-ph/2,pw,ph,13).fill('#975436').stroke({color:ink,width:8})
     .roundRect(-pw/2+13,-ph/2,14,ph-14,7).fill('#c47a47')
+  }
   for(const {id,name,icon,accent} of locations){
     const [x,y,w,h]=s.box(id)
     const sign=s.root.addChild(new Container())
     sign.position.set(x,y)
     sign.addChild(s.prop('sign',0,0,w,h))
-    const cx=-w/2+87
+    const cx=-w/2+72
     const badge=sign.addChild(new Graphics())
-    badge.circle(cx,0,94).fill(ink)
-      .circle(cx,0,87).fill(accent)
-      .circle(cx,0,80).fill(paper)
-    sign.addChild(icon==='berry'?s.prop(icon,cx,0,142,142):s.puppet(icon,cx,0,149))
+    badge.circle(cx,0,81).fill(ink)
+      .circle(cx,0,75).fill(accent)
+      .circle(cx,0,69).fill(paper)
+    sign.addChild(['owl','peacock','elephant'].includes(icon)?s.puppet(icon,cx,0,136,false):s.prop(icon,cx,0,128,128))
     const label=sign.addChild(s.text(name,59,0,61,'#522d29'))
-    label.scale.set(Math.min(1,(w-302)/label.width))
+    label.scale.set(Math.min(1,(w-219)/label.width))
     if(completedGames.includes(id)){
       sign.addChild(new Graphics()).circle(w/2-30,-h/2+23,46).fill('#12866c').stroke({color:paper,width:7})
         .moveTo(w/2-52,-h/2+23).lineTo(w/2-38,-h/2+38).lineTo(w/2-9,-h/2+5)

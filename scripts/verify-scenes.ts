@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium, type Browser } from 'playwright'
 import { preview } from 'vite'
 
-const scenes = ['title', 'map', 'river', 'glade', 'hollow', 'finale'] as const
+const scenes = ['title', 'map', 'river', 'courtyard', 'pond', 'glade', 'orchard', 'stream', 'hollow', 'canopy', 'finale'] as const
 type Scene = typeof scenes[number]
 type Boxes = Record<string, [number,number,number,number]>
 const layouts = Object.fromEntries(scenes.map(scene => [
@@ -20,7 +20,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
   const name = (touch ? 'ipad' : 'desktop') + (debug ? '-debug' : '')
   const context = await browser.newContext({ viewport, hasTouch:touch, isMobile:touch, deviceScaleFactor:1 })
   const page = await context.newPage()
-  page.setDefaultTimeout(70_000)
+  page.setDefaultTimeout(95_000)
   page.on('pageerror', error => errors.push(name + ': ' + error.stack))
   page.on('console', message => {
     if (message.type() === 'error') errors.push(name + ': ' + message.text())
@@ -64,8 +64,10 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     return page.evaluate(() => JSON.parse(localStorage.getItem('champaka-v1')!).state)
   }
   try {
+    if(debug && touch)await page.addInitScript(()=>localStorage.setItem('champaka-v1',JSON.stringify({version:0,state:{playerName:'Tara',completedGames:['river','glade','hollow'],clues:['orange_fur','bold_stripes','loud_purr']}})))
     await page.goto(url + '?' + (debug ? 'debug=true&' : '') + (process.env.QA_CANVAS ? 'canvas' : ''))
     await scene('title')
+    if(debug&&touch)assert.deepEqual((await data()).clues,['swishing_tail','padded_paws','pink_nose'])
     if (!debug) {
       // Load all subsequent scenes, voices and music with the network disabled.
       await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated')
@@ -86,7 +88,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
           await scene(id)
         }
         await shoot(id)
-        const ambient = ['butterfly','frog','flower'].find(key => layouts[id][key])
+        const ambient = ['butterfly','frog','flower','wheel','mango','log','tail'].find(key => layouts[id][key])
         assert(ambient)
         await hit(id,ambient)
         await page.waitForTimeout(250)
@@ -108,6 +110,52 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await shoot('map')
     assert.equal((await data()).playerName, 'Asha')
 
+    async function ready() {
+      await page.waitForFunction(()=>document.body.dataset.ready==='yes')
+    }
+    async function memory(id:'pond'|'canopy') {
+      await hit('map',id)
+      await scene(id)
+      await shoot(id)
+      for(let round=1;round<=3;round++){
+        await page.waitForFunction(r=>document.body.dataset.round===String(r),round)
+        await ready()
+        const items:string[]=await page.evaluate(()=>JSON.parse(document.body.dataset.pairs!))
+        assert.equal(items.length,[6,8,12][round-1])
+        const values=new Set(items)
+        assert.equal(values.size,items.length/2)
+        if(round===1){
+          await hit(id,'r1card0')
+          await hit(id,'r1card'+items.findIndex(v=>v!==items[0]))
+          await ready()
+        }
+        for(const value of values){
+          await ready()
+          const indices=items.flatMap((v,i)=>v===value?[i]:[])
+          assert.equal(indices.length,2)
+          for(const i of indices)await hit(id,'r'+round+'card'+i)
+        }
+      }
+    }
+    async function alphabet(id:'orchard'|'stream'){
+      await hit('map',id)
+      await scene(id)
+      await shoot(id)
+      for(let round=1;round<=3;round++){
+        for(let j=0;j<(id==='orchard'?4:3);j++){
+          await page.waitForFunction(prefix=>document.body.dataset.target?.startsWith(prefix),id==='orchard'?'stone':'elephant')
+          const target=await page.evaluate(()=>document.body.dataset.target!)
+          if(j===0 && round===3)await shoot(id+'-advanced')
+          await hit(id,target)
+        }
+        if(id==='orchard'){
+          await page.waitForFunction(()=>document.body.dataset.target==='singSkip')
+          if(round===1)await shoot('sing')
+          await hit(id,'singSkip')
+        }
+      }
+      await scene('map')
+    }
     await hit('map','river')
     await scene('river')
     await shoot('river')
@@ -119,9 +167,27 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await voice('threeHint')
     for (const i of [1,3,4]) await hit('river','berry' + i)
     await scene('map')
-    assert.deepEqual((await data()).clues,['orange_fur'])
-    await shoot('orange')
+    assert.deepEqual((await data()).clues,['swishing_tail'])
+    await shoot('tail')
+    await hit('map','thought')
+    await voice('clueRiver')
 
+    await hit('map','courtyard')
+    await scene('courtyard')
+    await shoot('courtyard')
+    for(const n of [3,4,6]){
+      await page.waitForFunction(expected=>JSON.parse(document.body.dataset.sort||'[]').length===expected,n)
+      const order:number[]=await page.evaluate(()=>JSON.parse(document.body.dataset.sort!))
+      for(const [item,bin] of order.entries()){
+        await ready()
+        await hit('courtyard','c'+n+'item'+item)
+        if(n===3&&item===0)await hit('courtyard','c3bin'+((bin+1)%3))
+        await hit('courtyard','c'+n+'bin'+bin)
+      }
+    }
+    await scene('map')
+    await memory('pond')
+    await scene('map')
     await hit('map','glade')
     await scene('glade')
     await shoot('glade')
@@ -135,9 +201,11 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await shoot('dance')
     await hit('glade','skip')
     await scene('map')
-    assert.deepEqual((await data()).clues,['orange_fur','bold_stripes'])
+    assert.deepEqual((await data()).clues,['swishing_tail','orange_fur','bold_stripes','padded_paws'])
     await shoot('stripes')
 
+    await alphabet('orchard')
+    await alphabet('stream')
     await hit('map','hollow')
     await scene('hollow')
     await shoot('hollow')
@@ -150,9 +218,12 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     }
     await voice('poem')
     await shoot('poem')
+    await scene('map')
+    await shoot('seven')
+    await memory('canopy')
     await scene('finale')
-    assert.deepEqual((await data()).clues,['orange_fur','bold_stripes','loud_purr'])
-    assert.deepEqual((await data()).completedGames,['river','glade','hollow'])
+    assert.deepEqual((await data()).clues,['swishing_tail','orange_fur','bold_stripes','padded_paws','round_ears','ticklish_whiskers','pink_nose','strong_legs_purr'])
+    assert.deepEqual((await data()).completedGames,['river','courtyard','pond','glade','orchard','stream','hollow','canopy'])
     await voice('farewell')
     await page.waitForTimeout(950)
     await shoot('finale')

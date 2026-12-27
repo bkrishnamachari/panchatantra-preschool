@@ -49,7 +49,8 @@ class AudioManager {
 
   fx(key: string) {
     if (this.paused) return
-    const sound = this.effects.get(key)
+    const aliases:Record<string,string>={chime:'good',purr:'boing',snore:'boing',flute:'good',yawn:'boing',trumpet:'good',plunk:'splash'}
+    const sound = this.effects.get(aliases[key]??key)
     if (!sound) return
     // A child can drum on a hotspot without spawning unbounded overlapping nodes.
     if (sound.playing() && performance.now() - (this.last.get(key) ?? 0) < 80) return

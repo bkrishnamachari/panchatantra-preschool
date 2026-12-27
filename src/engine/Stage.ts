@@ -6,7 +6,7 @@ import {puppet} from './Puppet'
 import {audio} from './AudioManager'
 import dialogue from '../data/dialogue.json'
 import ui from '../data/scenes/ui.json'
-import {earn,store} from '../store/gameStore'
+import {earn,locations,clueLine} from '../store/gameStore'
 const layouts=import.meta.glob('../data/scenes/*.json',{eager:true,import:'default'}) as Record<string,Record<string,Box>>
 let muted=false
 export class Stage{
@@ -21,7 +21,7 @@ export class Stage{
  constructor(public id:string,public reveal:boolean,public go:(scene:string)=>void){
   const bg=this.root.addChild(new Sprite(Assets.get('./assets/backgrounds/'+id+'.png')))
   bg.width=1920;bg.height=1080
-  for(const key of ['butterfly','flower','frog']){
+  if(!['pond','courtyard','canopy','orchard','stream'].includes(id))for(const key of ['butterfly','flower','frog']){
    const p=this.prop(key,...this.box(key)),y=p.y
    this.hit(key,()=>{
     this.fx('boing')
@@ -33,9 +33,10 @@ export class Stage{
   this.root.sortableChildren=true;this.hud.zIndex=100;this.hits.zIndex=110
   this.root.addChild(this.hud,this.hits)
   this.hud.addChild(this.lines)
-  if(['river','hollow','glade'].includes(this.id))this.button('home','Map',()=>this.go('map'))
+  if(locations.includes(this.id))this.button('home','Map',()=>this.go('map'))
   const mute=this.button('mute',muted?'Off':'Sound',()=>{
     muted=!muted;Howler.mute(muted)
+    if(/^sound[A-Z]$/.test(this.caption)&&!this.guarded)this.say(this.caption)
     ;(mute.children[1] as Text).text=muted?'Off':'Sound'
   })
   const repeat=this.hits.bind('repeat',this.box('repeat'),()=>{if(!this.guarded&&this.caption)this.say(this.caption)})
@@ -69,12 +70,20 @@ export class Stage{
   const target=this.hits.bind(id,this.box(id),()=>{if(group.visible&&!this.won){this.fx('tap');fn();target.visible=group.visible}})
   return group
  }
+ silentCaption(label:string){
+  audio.stopVoice()
+  this.guarded=false
+  this.caption=''
+  this.lines.removeChildren().forEach(c=>c.destroy())
+  this.lines.addChild(this.panel(960,96,1450,140))
+  this.lines.addChild(this.text(label,960,96,46))
+ }
  say(key:string,done?:()=>void){
   this.caption=key;this.guarded=!!done
   document.body.dataset.voice=key
   this.lines.removeChildren().forEach(c=>c.destroy())
   const line=dialogue[key as keyof typeof dialogue]
-  const label=key==='poem'?'Munni’s bedtime poem':line.text
+  const label=/^sound[A-Z]$/.test(key)?(muted?'Turn sound on to hear the clue':'Listen to the sound'):key==='poem'?'Munni’s bedtime poem':line.text
   this.lines.addChild(this.panel(960,96,1450,140))
   const t=this.lines.addChild(this.text(label,960,96,46))
   t.style.wordWrap=true;t.style.wordWrapWidth=1380;t.style.lineHeight=53
@@ -87,7 +96,7 @@ export class Stage{
  win(){
   if(this.won)return
   this.won=true;earn(this.id);this.fx('good')
-  this.say(({river:'orange',glade:'stripes',hollow:'purr'} as Record<string,string>)[this.id],()=>this.go('map'))
+  this.say(clueLine(this.id),()=>this.go('map'))
  }
  deactivate(){this.root.eventMode="none";this.timers.forEach(t=>t.kill())}
  destroy(){

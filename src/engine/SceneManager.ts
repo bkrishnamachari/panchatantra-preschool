@@ -3,16 +3,22 @@ import {gsap} from 'gsap'
 import {Stage} from './Stage'
 import {parts} from './Puppet'
 import {audio} from './AudioManager'
-import {store,earn} from '../store/gameStore'
+import {store,earn,locations} from '../store/gameStore'
 import title from '../scenes/TitleScene'
 import map from '../scenes/MapScene'
 import river from '../scenes/RiverbankScene'
 import glade from '../scenes/GladeScene'
 import hollow from '../scenes/HollowScene'
 import finale from '../scenes/FinaleScene'
-const scenes:Record<string,(s:Stage)=>void>={title,map,river,glade,hollow,finale}
-const cast:Record<string,string>={title:'pandit deer baby',map:'deer baby tiger owl peacock',river:'monkey croc',glade:'peacock',hollow:'owl',finale:'deer tiger baby'}
-const props='basket bee bell berry berry1 berry2 bun butterfly fan flower frog jar pot shell sign star sun tree'.split(' ').map(k=>'./assets/props/'+k+'.png')
+import courtyard from '../scenes/CourtyardScene'
+import pond from '../scenes/PondScene'
+import canopy from '../scenes/CanopyScene'
+import orchard from '../scenes/OrchardScene'
+import stream from '../scenes/StreamScene'
+const scenes:Record<string,(s:Stage)=>void>={title,map,river,courtyard,pond,glade,orchard,stream,hollow,canopy,finale}
+const cast:Record<string,string>={title:'pandit deer baby',map:'deer baby tiger owl peacock elephant',courtyard:'jackal deer baby',pond:'tortoise swan baby',canopy:'rabbit lion baby',orchard:'crow',stream:'deer baby mouse elephant',river:'monkey croc',glade:'peacock',hollow:'owl',finale:'deer tiger baby'}
+declare const __PROPS__:string[]
+const props=__PROPS__.map(k=>'./assets/props/'+k)
 export class SceneManager{
  current?:Stage
  busy=false
@@ -24,11 +30,11 @@ export class SceneManager{
   const old=this.current
   old?.deactivate()
   document.querySelector('input')!.hidden=true
-  delete document.body.dataset.scene
+  for(const k of ['scene','round','target','ready','sort','pairs','matchScene','voice','step'])delete document.body.dataset[k]
   audio.stopVoice()
   const paths=['./assets/backgrounds/'+id+'.png',...cast[id].split(' ').flatMap(k=>parts.map(p=>'./assets/characters/'+k+'/'+p+'.png'))]
   await Assets.load([...props,...paths])
-  const reveal=id==='map'&&store.getState().clues.length===3&&!!old?.won&&['river','glade','hollow'].includes(old.id)
+  const reveal=id==='map'&&store.getState().clues.length===locations.length&&!!old?.won&&locations.includes(old.id)
   const s=this.current=new Stage(id,reveal,key=>void this.go(key))
   this.app.stage.addChild(s.root)
   if(id!=='title')audio.playMusic('forest')
@@ -52,7 +58,7 @@ export class SceneManager{
    const b=nav.appendChild(document.createElement('button'))
    b.textContent=id;b.onpointerdown=()=>{
     audio.unlock()
-    if(id==='Unlock'){['river','glade','hollow'].forEach(earn);void this.go('map')}
+    if(id==='Unlock'){locations.forEach(earn);void this.go('map')}
     else void this.go(id)
    }
   }

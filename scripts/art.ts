@@ -68,6 +68,7 @@ function bamboo(x:number,y:number,scale:number,angle:number,light:boolean){
     line('M-21 -8 L23 -8',4,'#d1c851')+(i%3===1?spray(0,0,.8):''))),scale,angle)
 }
 function landscape(id:string){
+  if(id==="courtyard")return potteryYard()
   const night=id==='hollow', festival=id==='glade',river=id==='river',grove=id==='finale'
   const bg=night?'night':grove||id==='title'?'dawn':'sky'
   let art=p('M0 0H1920V1080H0Z',bg)
@@ -107,7 +108,7 @@ function landscape(id:string){
 }
 async function backgrounds(){
   mkdirSync('public/assets/backgrounds',{recursive:true})
-  for(const name of ['title','map','river','glade','hollow','finale']){
+  for(const name of process.env.YARD_ONLY?['courtyard']:['title','map','river','glade','hollow','finale','courtyard']){
     const raw=await sharp(svg(landscape(name),1920,1080)).removeAlpha().raw().toBuffer()
     // Fine paper grain, plus mottled washes in the larger flat shapes.
     for(let i=0;i<raw.length;i+=3){
@@ -118,7 +119,7 @@ async function backgrounds(){
     await sharp(raw,{raw:{width:1920,height:1080,channels:3}}).png({palette:true,dither:0,effort:4}).toFile('public/assets/backgrounds/'+name+'.png')
   }
 }
-if (!process.env.SKIP_FORESTS) backgrounds()
+
 const eye=e(222,234,34,42,ivory,6,dark)+e(226,237,28,36,'#804222')+e(227,232,26,32,dark)+o(218,217,10,'white')+o(239,244,5,ivory)+line('M190 219Q184 220 177 211',6,dark)
 const shut=line('M189 240 Q218 211 251 240 M192 238L182 234',10,dark)
 const paws=(c:string)=>mirror(e(198,531,55,43,c,8)+line('M171 555 Q167 535 177 532 M193 564 Q186 539 199 538',5))
@@ -213,7 +214,7 @@ function bird(owl:boolean){
   return {body,head}
 }
 const characters:Record<string,{head:string,body:string,glasses?:string}>={
-  tiger:tiger(),baby:tiger(true),deer:deer(),monkey:monkey(),pandit:pandit(),croc:croc(),peacock:bird(false),owl:bird(true)
+  jackal:jackal(),tiger:tiger(),baby:tiger(true),deer:deer(),monkey:monkey(),pandit:pandit(),croc:croc(),peacock:bird(false),owl:bird(true)
 }
 async function puppets(){
   for(const [id,drawing] of Object.entries(characters)){
@@ -315,9 +316,48 @@ const star=p('M200 26 L256 134 L376 153 L289 240 L310 358 L200 302 L90 358 L111 
 const sign=p('M19 27L122 12L258 25L365 11L384 43L376 192L390 343L366 386L190 377L34 391L11 341L21 175Z','wood',11)
   +line('M27 48Q183 31 370 45 M24 347Q139 366 370 342',8,'#c1803f')
   +line('M50 66Q190 50 365 73 M55 321Q270 347 365 307',5,'#ffe4a3')
-  +mirror(o(41,181,13,ink)+o(37,178,6,ivory),200)
-const props={frog,flower,butterfly,basket,berry,berry1,berry2,fan,pot,bun,bee,shell,jar,sun,tree,bell,star,sign}
+  +mirror(o(42,91,10,ink)+o(38,87,4,ivory),200)
+function potteryYard(){
+ const adobe='#ca623e', tile='#9b482d'
+ const arch=p('M-201 679V406C-205 284 0 257 0 211C0 257 205 284 201 406V679Z','#ffdb91',10,tile)
+ +p('M-175 679V420C-175 310 0 288 0 247C0 288 175 310 175 420V679Z','#853b37',7,'#fff4b6')
+ +many(3,i=>line('M-175 '+(463+96*i)+'h350',13,adobe)+many(4,j=>at(-166+j*82,388+i*96,pot,.19)))
+ return p('M0 0H1920V1080H0Z','sky')+o(943,173,120,ivory)
+ +many(12,i=>treeTop(i*175,210+rnd(100),1,'#48776a','#b5ce70'))
+ +p('M0 178H1920V770H0Z','#e98d53')+many(4,i=>at(260+468*i,0,arch))
+ +p('M0 598H1920V1080H0Z','#f6bc7a')
+ +many(8,i=>line('M0 '+(610+i*i*9)+'H1920',4,'#dc985d'))
+ +many(20,i=>line('M'+(i*115-130)+' 1080L'+(360+i*64)+' 602',4,'#dc985d'))
+ +p('M0 149H1920V212H0Z',tile)+many(42,i=>at(46*i,134,p('M-22 -54H22L26 54Q0 73 -26 54Z',i%2?adobe:'#e68452',4,tile)))
+ +many(5,i=>at(24+468*i,605,p('M-26 -392L26 -392L37 0H-37Z','#ffcf85',7,tile)+many(5,j=>p('M-43 '+(-j*88)+'h86v-16h-86Z',adobe,4,tile))))
+ +many(12,i=>at(130+rnd(1720),600+rnd(460),spark,.35+rnd(.46),0,.66))
+ +many(12,i=>spray(i%2?rnd(76):1920-rnd(68),805+rnd(358),1.4,false))
+ +many(15,i=>treeTop(i*145,-90+rnd(120),.98,'#175b52','#94c65e'))
+}
+function jackal(){
+ const coat='#4855b3',mid='#7886ef'
+ return {body:p('M397 521 Q600 483 559 244 Q448 321 421 397Z',coat,9)+p('M559 244 Q500 289 483 321 Q524 314 557 354Z',ivory,7)
+ +seated('tan',ivory,coat)+collar+o(423,477,25,mid)+o(388,438,11,coat),
+ head:mirror(p('M137 220Q59 94 116 29Q219 65 226 137Z',coat,8)+p('M136 165Q100 93 128 57L200 144Z','#ff997a',5))
+ +face('tan')+p('M117 215 C125 50 474 47 482 214 Q446 248 422 201 Q411 299 384 208 Q361 158 316 227 Q264 260 285 163 Q224 150 184 177 Q185 236 155 193Z',coat,5)
+ +mirror(p('M300 313Q205 254 91 272Q153 375 300 397Z',ivory))+e(300,334,91,57,ivory)+nose+blush+o(355,148,24,mid)+o(395,156,10,mid)+o(175,312,17,coat)+o(203,323,7,mid)}
+}
+const scarf=p('M35 135Q123 51 221 136T369 122L369 278Q279 338 188 268T35 281Z','white',9)
+ +many(9,i=>line('M38 '+(145+i*16)+'l-29 9M366 '+(135+i*16)+'l27 -9',7))
+ +many(4,i=>at(79+i*80,190+(i<2?-20:20),p('M-25 0L0 -34L25 0L0 34Z','none',8,'#562d49')))
+const wheel=e(200,297,109,32,'tan',10)+p('M146 167H254V294Q200 327 146 294Z','tan',8)
+ +e(200,197,184,89,'chocolate',9)+e(200,169,187,92,'straw',9)+e(200,169,138,66,'none',7)
+ +at(105,15,pot,.47)
+const vat=p('M38 115H362L311 323Q200 381 89 323Z','blue',9)+e(200,115,165,65,'cream',9)+e(200,117,137,49,'jamun',5)+many(5,i=>o(104+i*43,119+(i%2)*18,17-i,'#b6abf9'))
+const pigeon=p('M141 317L32 244L152 230Z','#55567f',9)+e(213,249,134,87,'#9badcd',9)
+ +e(172,250,81,54,'#7880af',7)+o(290,169,74,'#a2bbcf',9)+p('M344 166L393 190L342 206Z',gold,6)+line('M260 175Q285 194 306 173',9)
+const marigolds=line('M0 68Q200 276 400 68',11,'#387c45')+many(13,i=>at(18+i*30,87+83*Math.sin(i*Math.PI/12),bloom(i%2?gold:'#ff8d19',10),1.55))
+ +at(133,196,bell,.34)
+
+const props={scarf,wheel,vat,pigeon,marigolds,frog,flower,butterfly,basket,berry,berry1,berry2,fan,pot,bun,bee,shell,jar,sun,tree,bell,star,sign}
 async function renderProps(){
   for(const [id,content] of Object.entries(props))await save('assets/props/'+id,content,400)
 }
 renderProps()
+
+if (!process.env.SKIP_FORESTS) backgrounds()

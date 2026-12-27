@@ -7,7 +7,7 @@ import {SceneManager} from './engine/SceneManager'
 import {debug} from './engine/HotspotLayer'
 async function main(){
  const app=new Application()
- await Promise.all([app.init({width:1920,height:1080,background:'#fdf6e3',antialias:true,preference:'webgl'}),document.fonts.load('800 60px "Baloo 2"')])
+ await Promise.all([app.init({width:1920,height:1080,background:'#fdf6e3',resolution:Math.min(1,Math.max(.5,innerWidth*devicePixelRatio/1920)),antialias:false,preference:new URLSearchParams(location.search).has('canvas')?'canvas':'webgl'}),document.fonts.load('800 60px "Baloo 2"')])
  const section=document.querySelector('section')!,frame=document.querySelector('main')!
  section.prepend(app.canvas)
  const manager=new SceneManager(app)

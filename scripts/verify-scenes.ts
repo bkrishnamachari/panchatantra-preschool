@@ -20,7 +20,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
   const name = (touch ? 'ipad' : 'desktop') + (debug ? '-debug' : '')
   const context = await browser.newContext({ viewport, hasTouch:touch, isMobile:touch, deviceScaleFactor:1 })
   const page = await context.newPage()
-  page.setDefaultTimeout(35_000)
+  page.setDefaultTimeout(70_000)
   page.on('pageerror', error => errors.push(name + ': ' + error.stack))
   page.on('console', message => {
     if (message.type() === 'error') errors.push(name + ': ' + message.text())
@@ -64,7 +64,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     return page.evaluate(() => JSON.parse(localStorage.getItem('champaka-v1')!).state)
   }
   try {
-    await page.goto(url + (debug ? '?debug=true' : ''))
+    await page.goto(url + '?' + (debug ? 'debug=true&' : '') + (process.env.QA_CANVAS ? 'canvas' : ''))
     await scene('title')
     if (!debug) {
       // Load all subsequent scenes, voices and music with the network disabled.

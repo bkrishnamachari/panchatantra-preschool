@@ -18,8 +18,7 @@ export default function FinaleScene(s:Stage) {
     .to(mother,{angle:-7,duration:0.7,ease:'sine.inOut'},1.89)
     .to(deer,{angle:6,duration:0.75,ease:'sine.inOut'},1.95)
   s.root.once('destroyed',()=>hug.kill())
-  s.say('call')
-  s.after(2.54,()=>{
+  s.say('call',()=>{
     s.fx('good')
     for(let i=0;i<11;i++){
       const heart=s.root.addChild(new Graphics())
@@ -29,9 +28,9 @@ export default function FinaleScene(s:Stage) {
         .stroke({width:3,color:'#fff5dd'})
       heart.position.set(hx-32,hy-129)
       heart.alpha=0
-      hug.to(heart,{alpha:1,duration:0.3},2.7+i*0.22)
-        .to(heart,{x:hx-220+34*i,y:hy-459,angle:i%2?25:-20,duration:2.1,ease:'sine.out'},2.7+i*0.22)
-        .to(heart,{alpha:0,duration:0.6},4.2+i*0.22)
+      hug.to(heart,{alpha:1,duration:0.3},hug.time()+.15+i*0.22)
+        .to(heart,{x:hx-220+34*i,y:hy-459,angle:i%2?25:-20,duration:2.1,ease:'sine.out'},hug.time()+.15+i*0.22)
+        .to(heart,{alpha:0,duration:0.6},hug.time()+1.65+i*0.22)
     }
     s.say('thanks',()=>{
       s.say('farewell')

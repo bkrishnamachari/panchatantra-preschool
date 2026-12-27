@@ -120,7 +120,10 @@ export default function GladeScene(s: Stage) {
     dancers.forEach((dancer, i) => {
       const wrapper = s.root.addChild(new Container())
       wrapper.position.set(dancer.x, dancer.y)
-      wrapper.reparentChild(dancer, fans[i].group)
+      const fan = fans[i].group
+      fan.position.set(fan.x - dancer.x, fan.y - dancer.y)
+      dancer.position.set(0, 0)
+      wrapper.addChild(dancer, fan)
       choreography.to(wrapper, {
         angle: i === 1 ? -10 : 10, x: '+=37', y: '+=109', duration: 0.55, ease: 'sine.inOut'
       }, 0).to(wrapper, {

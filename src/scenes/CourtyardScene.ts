@@ -1,4 +1,4 @@
-import {Container,Graphics} from 'pixi.js'
+import {Container,Graphics,type FederatedPointerEvent} from 'pixi.js'
 import {gsap} from 'gsap'
 import type {Stage} from '../engine/Stage'
 const colors=['#ef3545','#ffbd13','#4546ba','#06986a','#ed67ab','#13b8d7']
@@ -45,7 +45,36 @@ export default function CourtyardScene(s:Stage){
   let picked=-1,left=n
   const board=s.root.addChild(new Container()),items:Container[]=[],rings:Graphics[]=[]
 
-  const active=()=>!locked&&!board.destroyed
+  const active=()=>!locked&&!board.destroyed&&!s.won
+  const targets:Container[]=[], baskets:Container[]=[]
+  let drag:{pointer:number,index:number,x:number,y:number,moved:boolean}|undefined
+  let misses=0
+  function resetDrag(){
+   if(!drag)return
+   const [x,y]=s.box(prefix+'item'+drag.index)
+   items[drag.index].position.set(x,y)
+   drag=undefined
+  }
+  window.addEventListener('blur',resetDrag)
+  window.addEventListener('pointercancel',resetDrag)
+  window.addEventListener('touchcancel',resetDrag)
+  board.once('destroyed',()=>{
+   window.removeEventListener('blur',resetDrag)
+   window.removeEventListener('pointercancel',resetDrag)
+   window.removeEventListener('touchcancel',resetDrag)
+   for(const hit of targets)if(!hit.destroyed)hit.destroy({children:true})
+  })
+  function drop(e:FederatedPointerEvent){
+   if(!active()||!drag||drag.pointer!==e.pointerId)return
+   const {x,y}=e.global
+   const bin=baskets.findIndex((_,k)=>{
+    const [bx,by,bw,bh]=s.box(prefix+'bin'+k)
+    return Math.abs(x-bx)<=bw/2 && Math.abs(y-by)<=bh/2
+   })
+   if(bin!==order[picked])resetDrag()
+   else drag=undefined
+   if(bin>=0)sort(bin)
+  }
   counter.text='Round '+(round+1)+' / 3'
   data.round=String(round+1);data.sort=JSON.stringify(order);data.ready='yes'
   function hint(group:Container){
@@ -69,16 +98,41 @@ export default function CourtyardScene(s:Stage){
    const target=board.addChild(new Container());target.position.set(bx,by)
    target.addChild(s.prop('basket',0,0,bw,bw))
    target.addChild(new Graphics()).roundRect(-bw*.32,-16,bw*.64,bw*.31,19).fill(colors[i]).stroke({width:9,color:'#fff8e6'})
-   s.hit(item,()=>{
-    if(!active()||!group.visible)return
+   baskets.push(target)
+   const handle=s.hits.bind(item,s.box(item),()=>{})
+   targets.push(handle,s.hits.bind(bin,s.box(bin),()=>{if(!drag)sort(i)}))
+   handle.on('pointerdown',(e:FederatedPointerEvent)=>{
+    if(!active()||!group.visible||drag)return
+    drag={pointer:e.pointerId,index:i,x:e.global.x,y:e.global.y,moved:false}
     s.fx('tap');picked=i;rings.forEach((r,k)=>r.visible=k===i)
     gsap.fromTo(group.scale,{x:.88,y:.88},{x:1,y:1,duration:.32,ease:'back.out'})
    })
-   s.hit(bin,()=>{
+   handle.on('globalpointermove',(e:FederatedPointerEvent)=>{
+    if(!active()||!drag||drag.index!==i||drag.pointer!==e.pointerId)return
+    if(!drag.moved){
+     if(Math.hypot(e.global.x-drag.x,e.global.y-drag.y)<18)return
+     drag.moved=true
+     board.addChild(group)
+    }
+    group.position.set(e.global.x,e.global.y-36)
+   })
+   handle.on('pointerup',drop).on('pointerupoutside',drop)
+  }
+  function sort(i:number){
     if(!active())return
-    if(order[picked]!==i)return hint(target)
+    if(order[picked]!==i){
+     hint(baskets[i])
+     if(++misses>=2){
+      const example=picked<0 ? items.find(a=>a.visible) : baskets[order[picked]]
+      if(example)gsap.fromTo(example.scale,{x:1,y:1},{x:1.14,y:1.14,duration:.3,repeat:3,yoyo:true,overwrite:true})
+     }
+     return
+    }
+    misses=0
+    const [bx,by]=s.box(prefix+'bin'+i)
     locked=true;data.ready='no';s.fx('tap');left--
     const obj=items[picked];rings[picked].visible=false;picked=-1
+    gsap.killTweensOf(obj.scale)
     board.addChild(obj)
     gsap.to(obj,{x:bx,y:by,angle:0,duration:.54,ease:'sine.inOut'})
     gsap.to(obj.scale,{x:.3,y:.3,duration:.55})
@@ -98,7 +152,6 @@ export default function CourtyardScene(s:Stage){
      s.say('courtyardEnd',()=>s.win())
     }
     s.say(left%2?'sortGood':'sortGood2',()=>s.after(.15,advance))
-   })
   }
  }
  chooseRound()

@@ -30,6 +30,7 @@ export default function GladeScene(s: Stage) {
   let round = 0
   let selected = -1
   let busy = false
+  let decorating = false
   let hintUntil = 0
   let hints = 0
   function hint(item: Container) {
@@ -54,7 +55,27 @@ export default function GladeScene(s: Stage) {
     const fan = group.addChild(s.prop('fan', 0, 0, w, h))
     const mark = group.addChild(shape(i, 61, '#fffcf0'))
     mark.y = -h * 0.04
+    // During the dance the three fans become independent, endlessly repaintable canvases.
+    const design = group.addChild(new Graphics())
+    let style = 0
     const paint = () => {
+      if(decorating){
+        style=(style+1)%pigments.length
+        fan.tint=pigments[(style+[0,2,1][i])%pigments.length]
+        design.clear()
+        if(style){
+          for(let k=-2;k<=2;k++){
+            const x=k*w*.155, y=-h*(.335-.041*k*k)
+            if(style===1)design.star(x,y,5,23).fill('#ffea74')
+            if(style===2)design.circle(x,y,22).fill('#fff6ce').circle(x,y,11).fill('#33577c')
+            if(style===3)design.poly([x,y-25,x+19,y,x,y+25,x-19,y],true).fill('#ffb1cd')
+            design.stroke({width:4,color:'#442854'})
+          }
+        }
+        gsap.fromTo(group.scale,{x:.77,y:.77},{x:1,y:1,duration:.48,ease:'back.out(2)',overwrite:true})
+        s.fx('tap')
+        return
+      }
       if (busy) return
       const target = rounds[round]
       if (selected !== target.pot || target.fan !== i) {
@@ -113,6 +134,7 @@ export default function GladeScene(s: Stage) {
   s.say('glade1')
 
   function dance() {
+    decorating=true
     frame.visible = false
     pots.forEach(p => { p.group.visible = false })
     fans[1].fan.tint = pigments[2]
@@ -191,6 +213,7 @@ export default function GladeScene(s: Stage) {
     s.root.once('destroyed', stop)
     function finish() {
       if (finished || s.root.destroyed) return
+      decorating=false
       finished = true
       stop()
       rhythm.visible = false

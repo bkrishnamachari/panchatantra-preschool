@@ -103,12 +103,64 @@ export default function MapScene(s:Stage) {
     leaving=true
     s.go(key)
   }
+  // The forest warms toward sunset as the eight clues come home.
+  const dusk=s.root.addChild(new Graphics().rect(0,0,1920,1080).fill('#61306f'))
+  dusk.alpha=clues.length*.026
+  const [cx,cy,cw,ch]=s.box('progress')
+  const stars:Graphics[]=[]
+  const badges=new Map<string,Container>()
+  const [guideX,guideY,guideW,guideH]=s.box('guide')
+  const guide=s.prop('songbird',guideX,guideY,guideW,guideH)
+  const bob=gsap.to(guide,{angle:-10,y:guideY-13,duration:.7,ease:'sine.inOut',repeat:-1,yoyo:true})
+  const flight=gsap.timeline({paused:true})
+  s.root.once('destroyed',()=>flight.kill())
+  let suggestion=0, memory=0
+  const unvisited=locations.filter(l=>!completedGames.includes(l.id))
+  function point(id:string) {
+    const badge=badges.get(id)
+    if(!badge)return
+    const [x,y,w]=s.box(id)
+    bob.pause()
+    guide.zIndex=5
+    // The bird sweeps up to a sign, then returns to its perch.
+    const perch=x-w/2+71
+    flight.clear()
+      .to(guide,{x:perch,y:y-71,angle:12,duration:.79,ease:'sine.inOut'})
+      .to(badge.scale,{x:1.19,y:1.19,duration:.31,yoyo:true,repeat:1})
+      .to(guide,{x:guideX,y:guideY,angle:-16,duration:.85,ease:'sine.inOut'})
+      .call(()=>{guide.zIndex=0;bob.restart()}).restart()
+  }
+  function remember(){
+    if(reveal||leaving||flight.isActive())return
+    if(!completedGames.length){suggest();return}
+    const index=memory++%completedGames.length
+    const id=completedGames[index]
+    point(id)
+    gsap.fromTo(stars[index].scale,{x:1.8,y:1.8},{x:1,y:1,duration:.72,ease:'back.out'})
+    s.say(clueLine(id))
+  }
+  function suggest(){
+    if(reveal||leaving||flight.isActive())return
+    if(!unvisited.length){remember();return}
+    point(unvisited[suggestion++%unvisited.length].id)
+    s.fx('chime')
+  }
+  s.hit('guide',suggest)
+  // Each new clue lights another little patch of the forest.
+  for(let i=0;i<9+clues.length*2;i++){
+    const light=s.root.addChild(new Graphics().circle(0,0,16).fill({color:'#ffda65',alpha:.22})
+      .circle(0,0,6).fill('#fff9a2'))
+    light.position.set((i*337+78)%1900,200+(i*229)%850)
+    gsap.to(light,{alpha:.09,y:light.y-66,x:light.x+35,duration:1.4+(i%7)*.3,yoyo:true,repeat:-1,ease:'sine.inOut'})
+  }
   for(const key of ['deer','baby']){
     const [x,y,w]=s.box(key)
     const friend=s.puppet(key,x,y,w)
     s.hit(key,()=>{
       if(reveal) return
       gsap.fromTo(friend,{angle:-7},{angle:0,duration:0.58,ease:'elastic.out(1,0.5)',overwrite:true})
+      if(key==='baby' && completedGames.length){remember();return}
+      if(key==='deer'){if(!unvisited.length){remember();return}suggest()}
       s.say(key==='baby'?'baby':'map')
     })
   }
@@ -118,9 +170,16 @@ export default function MapScene(s:Stage) {
     gsap.fromTo(thought.scale,{x:0.8,y:0.8},{x:1,y:1,duration:0.5,ease:'back.out',overwrite:true})
     s.say(completedGames.length?clueLine(completedGames.at(-1)!):'guess')
   })
-  const [cx,cy,cw,ch]=s.box('progress')
   s.panel(cx,cy,cw,ch)
-  for(let i=0;i<8;i++)s.root.addChild(new Graphics()).star(cx+(i-3.5)*40,cy,5,19,10).fill(i<clues.length?'#fcac19':'#ecdcb8').stroke({color:i<clues.length?'#b45221':'#cfb68f',width:3})
+  for(let i=0;i<8;i++){
+    const earned=i<clues.length
+    const star=s.root.addChild(new Graphics()).star(0,0,5,19,10)
+      .fill(earned?'#fcac19':'#ecdcb8').stroke({color:earned?'#b45221':'#cfb68f',width:3})
+    star.position.set(cx+(i-3.5)*40,cy)
+    stars.push(star)
+    if(earned)gsap.to(star,{y:cy-6,duration:.26,repeat:1,yoyo:true,delay:.18*i+.3})
+  }
+  s.hit('memory',remember)
   for(let col=0;col<2;col++){
   const [px,py,pw,ph]=s.box('post'+col)
   const post=s.root.addChild(new Graphics())
@@ -142,7 +201,8 @@ export default function MapScene(s:Stage) {
     const known=completedGames.includes(id)
     const host=known?hostFor(id):icon
     const portrait=sign.addChild(known||['owl','peacock','elephant'].includes(icon)
-      ?s.puppet(host,cx,0,146,false):s.prop(icon,cx,0,128,128))
+      ?s.puppet(host,cx,0,146,known):s.prop(icon,cx,0,128,128))
+    badges.set(id,portrait)
     if(known){
       gsap.to(portrait,{angle:-9,y:-9,yoyo:true,repeat:-1,duration:.55,repeatDelay:1.34+locations.findIndex(l=>l.id===id)*.17})
       if(completedGames.at(-1)===id)gsap.from(portrait.scale,{x:.1,y:.1,duration:.75,ease:'back.out(2)'})

@@ -45,7 +45,7 @@ export default function HollowScene(s: Stage) {
     return group
   }
   function listen() {
-    if (!reading) s.say('hollow' + (page+1))
+    if (!reading && !naming) s.say('hollow' + (page+1))
   }
   function present() {
     clear()
@@ -72,7 +72,25 @@ export default function HollowScene(s: Stage) {
     pages.forEach((_,i) => line(i,true))
     s.say('poem', () => s.win())
   }
+  const queue:number[] = []
+  let naming = false
+  s.replayPrompt = listen
   function choose(i: number) {
+    if (reading) return
+    if (naming) {
+      if (!queue.includes(i) && !queue.includes(pages[page].match)) queue.push(i)
+      return
+    }
+    naming = true
+    const picture = illustrations[i+1]
+    gsap.fromTo(picture.scale,{x:1,y:1},{x:1.1,y:1.1,duration:.19,yoyo:true,repeat:1,overwrite:true})
+    s.say('choice'+pages[page].choices[i],()=>{
+      naming = false
+      if (queue.length && i!==pages[page].match) return choose(queue.shift()!)
+      feedback(i)
+    })
+  }
+  function feedback(i:number) {
     if (reading) return
     if (i !== pages[page].match) {
       gsap.fromTo(illustrations[i+1],{ angle:-9 },{ angle:0, ease:'elastic.out(1,0.32)', duration:0.7, overwrite:true })
@@ -82,6 +100,7 @@ export default function HollowScene(s: Stage) {
       }
       return
     }
+    queue.length = 0
     reading = true
     s.fx('good')
     gsap.to(illustrations[i+1].scale,{ x:1.12, y:1.12, duration:0.25, repeat:1, yoyo:true, overwrite:true })

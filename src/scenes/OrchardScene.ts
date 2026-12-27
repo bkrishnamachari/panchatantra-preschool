@@ -8,15 +8,20 @@ const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const voiced=(sequence:string)=>[...sequence].filter(c=>('letter'+c) in dialogue).join('')
 const ink='#512d2c', sun='#ffd353', paper='#fff8d9'
 
-/** Four different targets on each visit. Later rounds always include late letters. */
-function letters(round:number){
-  const choose=(pool:string,count:number)=>{
-    const remaining=[...voiced(pool)]
-    return Array.from({length:count},()=>remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]!)
+// Keep the least recently practised letters at the front of each deck across
+// visits. Everything is in memory, so a new session begins with fresh decks.
+function shuffle<T>(items:T[]){
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[items[i],items[j]]=[items[j],items[i]]
   }
-  if(!round)return choose(alphabet.slice(0,13),4)
-  const late=choose(alphabet.slice(13),Math.min(2,voiced(alphabet.slice(13)).length))
-  const result=[...late,...choose(alphabet.slice(0,13),4-late.length)]
+  return items
+}
+const early=shuffle([...voiced(alphabet.slice(0,13))])
+const late=shuffle([...voiced(alphabet.slice(13))])
+function draw(deck:string[],n:number){
+  const result=deck.splice(0,n)
+  deck.push(...result)
   return result
 }
 function pitcher(s:Stage){
@@ -87,6 +92,18 @@ export default function OrchardScene(s:Stage){
   const crow=s.puppet('crow',homeX,homeY,size)
   let round=0, step=0, busy=false, singing=false
   let sequence:string[]=[], options:string[]=[]
+  const practised:string[]=[]
+  let misses=0
+  function hop(i:number){
+    const bird=birds[i],y=s.box('bird'+i)[1]
+    gsap.fromTo(bird,{y,angle:0},{y:y-34,angle:i===1?-17:17,duration:.22,repeat:1,yoyo:true,overwrite:true})
+  }
+  birds.forEach((_,i)=>s.hit('bird'+i,()=>{
+    if(busy)return
+    hop(i)
+    // Invite the child to listen again without covering up the letter.
+    repeat()
+  }))
   const moves:gsap.core.Timeline[]=[]
   const data=document.body.dataset
   s.root.once('destroyed',()=>{
@@ -97,12 +114,18 @@ export default function OrchardScene(s:Stage){
     const frame=s.root.addChild(new Graphics())
     frame.position.set(x,y)
     const stamp=s.text('',x,y,94,ink)
-    s.hit('slot'+i,repeat)
+    s.hit('slot'+i,()=>{
+      if(busy)return
+      gsap.fromTo(stamp.scale,{x:1.18,y:1.18},{x:1,y:1,duration:.4,overwrite:true})
+      if(i===step)repeat()
+      else s.say('letter'+sequence[i],repeat)
+    })
     return {frame,stamp}
   })
   function repeat(){
     if(!busy)s.say('letter'+sequence[step])
   }
+  s.replayPrompt=repeat
   s.hit('pitcher',repeat);s.hit('crow',repeat)
   const stones=Array.from({length:5},(_,i)=>{
     const id='stone'+i
@@ -115,6 +138,7 @@ export default function OrchardScene(s:Stage){
     return {group,text,x,y}
   })
   function display(){
+    misses=0
     slots.forEach(({frame,stamp},i)=>{
       const on=step===i
       frame.clear().roundRect(-77,-74,154,161,44).fill(ink)
@@ -131,20 +155,17 @@ export default function OrchardScene(s:Stage){
   function start(){
     step=0; busy=singing=false
     data.round=String(round+1)
-    sequence=letters(round)
+    // Revisit two familiar shapes in lower case and add two fresh sounds.
+    if(!round)sequence=draw(early,4)
+    else if(round===1)sequence=shuffle([...draw(early,2),...draw(late,2)])
+    else sequence=shuffle([...shuffle(practised).slice(0,2),...draw(late,2)])
+    practised.push(...sequence)
     options=[...sequence]
     if(round){
-      // A fifth comparison pebble broadens recognition to A–Z. Only the four
-      // targets have to be picked up and each has its own recorded call.
-      const others=[...alphabet].filter(c=>!sequence.includes(c))
-      const unseen=others.filter(c=>!voiced(c))
-      const pool=unseen.length?unseen:others
-      options.push(pool[Math.floor(Math.random()*pool.length)]!)
+      const others=[...voiced(alphabet)].filter(c=>!sequence.includes(c))
+      options.push(others[Math.floor(Math.random()*others.length)])
     }
-    for(let i=options.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1))
-      ;[options[i],options[j]]=[options[j],options[i]]
-    }
+    shuffle(options)
     if(sequence.join('')===options.join(''))options.push(options.shift()!)
     stones.forEach(({group,x,y,text},i)=>{
       group.visible=i<options.length
@@ -163,10 +184,22 @@ export default function OrchardScene(s:Stage){
     if(options[i]!==sequence[step]){
       s.fx('tap')
       gsap.fromTo(group,{angle:-12},{angle:0,duration:.68,ease:'elastic.out(1,.23)',overwrite:true})
-      s.say('orchardHint',repeat)
+      // Name the chosen pebble first, then contrast it with the target.
+      // A second miss adds a visual clue without moving the hit areas.
+      misses++
+      s.say('letter'+options[i],()=>{
+        if(misses===1){s.say('orchardHint',repeat);return}
+        const answer=stones[options.indexOf(sequence[step])]
+        for(const stamp of [slots[step].stamp,answer.text]){
+          gsap.fromTo(stamp.scale,{x:1,y:1},{x:1.18,y:1.18,duration:.3,repeat:3,yoyo:true,overwrite:true})
+        }
+        repeat()
+      })
       return
     }
     busy=true; data.target=''
+    gsap.killTweensOf(group)
+    group.angle=0
     s.say('letter'+sequence[step])
     s.fx('good')
     const flight=gsap.timeline()
@@ -187,6 +220,8 @@ export default function OrchardScene(s:Stage){
       .to(crow.scale,{x:1,y:1,duration:.78},1.62)
     s.after(1.79,()=>{
       group.visible=false;s.fx('plunk')
+      if(step<3)hop(step)
+      else birds.forEach((_,i)=>s.after(i*.10,()=>hop(i)))
       for(const dir of [-1,1])for(let k=0;k<4;k++){
         const drop=s.root.addChild(new Graphics()).circle(0,0,11-k).fill('#b5fdfa')
         drop.position.set(rimX,rimY)
@@ -231,6 +266,7 @@ export default function OrchardScene(s:Stage){
     dance.to(crow,{angle:10,y:perchY-24,duration:.25,ease:'sine.inOut'},0)
     for(const [i,bird] of birds.entries()){
       s.root.addChild(bird)
+      gsap.killTweensOf(bird)
       const [bx,by]=s.box('chorus'+i)
       bird.position.set(bx,by)
       dance.to(bird,{y:by+(i%2?27:-27),angle:i%2?-18:17,duration:.25,ease:'sine.inOut'},0)

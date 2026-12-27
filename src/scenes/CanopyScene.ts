@@ -1,7 +1,7 @@
 import { Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
-import { matching, timeline } from './Matching'
+import { matching, sample, timeline } from './Matching'
 
 export default function CanopyScene(s:Stage) {
   function actor(key:string){
@@ -119,5 +119,5 @@ export default function CanopyScene(s:Stage) {
     }))
     s.after(5.04,()=>{movementDone=true;checkEnd()})
   }
-  matching(s,{kind:'canopy',guide:'rabbit',decks:['AXS','CHTF','BDMNEF'],collect,finish})
+  matching(s,{kind:'canopy',guide:'rabbit',decks:[sample('AXOTSL',3,'A'),sample('CEFHILRSTU',4),sample('ACEFGHIJKLMNOPQRSTUVWXYZ',6,'BD')],collect,finish})
 }

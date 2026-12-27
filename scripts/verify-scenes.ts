@@ -232,10 +232,12 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await scene('hollow')
     await shoot('hollow')
     await hit('hollow','choice2')
+    await voice('choicebee')
     await voice('hollowHint')
     for (const [i,choice] of [1,0,2,1].entries()) {
       if (i) await voice('hollow' + (i+1))
       await hit('hollow','choice'+choice)
+      await voice('choice'+['bun','bee','shell','jar'][i])
       await voice('verse'+(i+1))
     }
     await voice('poem')

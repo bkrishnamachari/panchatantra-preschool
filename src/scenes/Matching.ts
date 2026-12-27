@@ -11,12 +11,18 @@ type Config = {
 }
 
 function shuffled(text: string) {
-  const cards = [...text, ...text]
+  const cards = [...text]
   for (let i = cards.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[cards[i],cards[j]]=[cards[j],cards[i]]
   }
   return cards
+}
+
+// Include a core contrast while changing the rest of the board each visit.
+export function sample(pool:string, count:number, fixed=''){
+  const extra = shuffled([...pool].filter(c=>!fixed.includes(c)).join(''))
+  return fixed + extra.slice(0,count-fixed.length).join('')
 }
 
 // Timelines created in pointer handlers must end when a child leaves the scene.
@@ -47,6 +53,8 @@ export function matching(s: Stage, config: Config) {
     for (const target of targets.splice(0)) target.destroy({children:true})
     board.removeChildren().forEach(c => c.destroy({children:true}))
   }
+  let showTip = () => {}
+  let guide = () => {}
   function revealCard(id:string, text:string, index:number) {
     const [x,y,size] = s.box(id)
     const card = board.addChild(new Container())
@@ -79,7 +87,17 @@ export function matching(s: Stage, config: Config) {
       .moveTo(-side*.048,0).lineTo(-side*.01,side*.038).lineTo(side*.052,-side*.046)
       .stroke({width:7,color:'#fff9dc',cap:'round',join:'round'})
     check.visible=false
+    const glint = card.addChild(new Graphics())
+      .star(0,0,5,side*.095).fill('#fff7a1').stroke({width:4,color:'#b4682a'})
+    glint.position.set(-side*.29,-side*.27)
+    glint.alpha=0
+    function sparkle(){
+      gsap.fromTo(glint,{alpha:0,angle:-12},{alpha:1,angle:17,duration:.35,yoyo:true,repeat:5,overwrite:true})
+    }
+    card.once('destroyed',()=>gsap.killTweensOf(glint))
     function turn(open:boolean) {
+      gsap.killTweensOf(glint)
+      glint.alpha=0
       face.visible=open
       closed.visible=!open
       if(pond){
@@ -92,12 +110,12 @@ export function matching(s: Stage, config: Config) {
       check.visible = true
       gsap.fromTo(check.scale,{x:.2,y:.2},{x:1,y:1,duration:.45,ease:'back.out(2)'})
     }
-    return {x,y,turn,keep,card,text,id,matched:false}
+    return {x,y,turn,keep,sparkle,card,text,id,matched:false}
   }
 
   function start(round:number) {
     removeBoard()
-    const deck=shuffled(config.decks[round-1])
+    const deck=shuffled(config.decks[round-1].repeat(2))
     label.text='Round '+round
     d.pairs=JSON.stringify(deck)
     d.round=String(round)
@@ -112,25 +130,62 @@ export function matching(s: Stage, config: Config) {
     }
     let first:typeof cards[number]|undefined
     let remaining=cards.length/2
+    let misses = 0
+    showTip = () => {
+      const seed = first ?? cards.find(c=>!c.matched)
+      if(!seed)return
+      for(const c of cards)if(c.text===seed.text && c!==first)c.sparkle()
+    }
+    // A fast second tap should never chop a spoken number in half.
+    let saying = ''
+    let queued = ''
+    function name(text:string){
+      if(saying){
+        if(text!==saying)queued=text
+        return
+      }
+      saying=text
+      s.say((pond?'name':'letter')+text,()=>{
+        saying=''
+        const later=queued
+        queued=''
+        if(later)name(later)
+      })
+    }
+    guide=()=>{
+      if(locked)return
+      showTip()
+      if(!saying)s.say(config.kind+'Start')
+    }
     for(const next of cards){
       const onTap=()=>{
-        if(locked || next.matched || next===first) return
+        if(locked)return
+        if(next===first || next.matched){
+          name(next.text)
+          return
+        }
         next.turn(true)
         s.fx(pond?'chime':'tap')
-        s.say((pond?'name':'letter')+next.text)
-        if(!first){first=next;return}
+        name(next.text)
+        if(!first){
+          first=next
+          if(misses>=2)showTip()
+          return
+        }
         const prior=first
         first=undefined
         lock(true)
         if(prior.text!==next.text){
+          misses++
           gsap.fromTo(next.card,{angle:-7},{angle:0,duration:.66,ease:'elastic.out(1,.3)'})
-          s.after(1.27,()=>{
+          s.after(Math.max(queued && pond ? 2.7:0,misses>=2?1.9:1.27),()=>{
             prior.turn(false)
             next.turn(false)
             lock(false)
           })
           return
         }
+        misses=0
         prior.matched=next.matched=true
         remaining--
         s.after(.36,()=>{
@@ -152,7 +207,8 @@ export function matching(s: Stage, config: Config) {
     if(round===1)s.say(config.kind+'Intro',()=>s.say(config.kind+'Start'))
     else s.say(config.kind+'Start')
   }
-  s.hit(config.guide,()=>{ if(!locked)s.say(config.kind+'Start') })
+  s.hit(config.guide,()=>guide())
+  s.replayPrompt=()=>guide()
   s.root.once('destroyed',()=>{
     if(d.matchScene===config.kind){delete d.matchScene;delete d.pairs;delete d.ready;delete d.round}
   })

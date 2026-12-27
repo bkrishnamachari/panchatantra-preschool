@@ -1,7 +1,7 @@
 import { Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
-import { matching, timeline } from './Matching'
+import { matching, sample, timeline } from './Matching'
 
 export default function PondScene(s:Stage) {
   function actor(id:string,name=id,speaking=true) {
@@ -137,5 +137,5 @@ export default function PondScene(s:Stage) {
   }
   let movementDone=false,voiceDone=false
   function checkEnd(){if(voiceDone&&movementDone)s.win()}
-  matching(s,{kind:'pond',guide:'tortoise',decks:['123','2456','134789'],collect,finish})
+  matching(s,{kind:'pond',guide:'tortoise',decks:['123',sample('123456',4,'5'),sample('123456789',6,'89')],collect,finish})
 }

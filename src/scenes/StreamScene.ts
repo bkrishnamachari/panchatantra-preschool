@@ -1,6 +1,5 @@
 import {Container,Graphics} from 'pixi.js'
 import {gsap} from 'gsap'
-import {audio} from '../engine/AudioManager'
 import type {Stage} from '../engine/Stage'
 
 const ink='#483435'
@@ -103,7 +102,16 @@ export default function StreamScene(s:Stage){
   s.hit('fly',()=>{s.fx('chime');gsap.fromTo(fly.scale,{x:1.5,y:1.5},{x:1,y:1,duration:.62,overwrite:true})})
   streamLife(s)
   let round=0,step=0,busy=false
-  let target=''
+  let target='', misses=0
+  let order=[...letters]
+  const cheer=()=>{
+    if(busy)return
+    gsap.fromTo(baby,{angle:0},{angle:14,repeat:3,yoyo:true,duration:.15,overwrite:'auto'})
+    gsap.fromTo(mouse,{angle:0},{angle:-18,repeat:3,yoyo:true,duration:.15,overwrite:'auto'})
+    prompt()
+  }
+  s.hit('baby',cheer)
+  s.replayPrompt=prompt
   // Swap selected elephants into the bridge in the order the child finds them.
   // The remaining elephants stay tappable at their new, fixed positions.
   let lineup=herd.slice()
@@ -115,10 +123,12 @@ export default function StreamScene(s:Stage){
   function prompt(){
     if(!busy)s.say((round===0?'phonics':'sound')+target)
   }
-  s.hit('cue',prompt);s.hit('deer',prompt);s.hit('mouse',prompt)
+  s.hit('cue',prompt);s.hit('deer',prompt);s.hit('mouse',cheer)
   slots.forEach((x,i)=>s.hit('elephant'+i,()=>choose(i)))
   function show(){
     busy=false
+    misses=0
+    target=order[step]
     const visual=letters.indexOf(target)
     name.visible=round===0
     name.text=round===0?target:''
@@ -142,7 +152,12 @@ export default function StreamScene(s:Stage){
       a.letter=letters[(first+direction*i)%3]
       a.mark.text=a.letter;a.mark.style.fill=color[letters.indexOf(a.letter)]
     })
-    target=letters[round]
+    // Each crossing covers all three sounds. Vary the order independently
+    // of the banners, with no consecutive duplicate at a crossing boundary.
+    const startOptions=letters.filter(letter=>letter!==target)
+    const index=letters.indexOf(startOptions[Math.floor(Math.random()*startOptions.length)])
+    const stride=Math.random()<.5?1:2
+    order=letters.map((_,i)=>letters[(index+i*stride)%letters.length])
     show()
   }
   function choose(i:number){
@@ -151,14 +166,33 @@ export default function StreamScene(s:Stage){
     if(a.done){prompt();return}
     if(a.letter!==target){
       gsap.fromTo(a.sign,{angle:-11},{angle:0,duration:.64,ease:'elastic.out(1,.23)',overwrite:true})
-      s.say('streamHint',prompt)
+      // Contrast the sound the child chose with the requested sound.
+      // Keep the final crossing auditory even when offering extra help.
+      misses++
+      s.say('phonics'+a.letter,()=>{
+        if(misses===1){s.say('streamHint',prompt);return}
+        const guide=round===2?speaker:lineup.find(friend=>friend.letter===target)!.mark
+        gsap.fromTo(guide.scale,{x:1,y:1},{x:1.18,y:1.18,duration:.32,yoyo:true,repeat:3,overwrite:true})
+        prompt()
+      })
       return
     }
     busy=true;data.target=''
-    audio.stopVoice();s.fx('trumpet')
+    // Let the confirmation finish before asking for the next letter, even
+    // on a slow connection. Movement and voice run concurrently.
+    let landed=false, heard=false
+    function advance(){
+      if(!landed||!heard)return
+      step++
+      if(step===3)reachBank()
+      else show()
+    }
+    s.say('phonics'+target,()=>{heard=true;advance()})
     const destination=slots[step]
     const other=lineup[step]
     a.done=true
+    gsap.killTweensOf(a.sign,'angle')
+    a.sign.angle=0
     gsap.fromTo(a.trunk,{angle:0},{angle:-103,duration:.40,repeat:1,yoyo:true,overwrite:true})
     gsap.to(a.sign,{alpha:0,duration:.24})
     if(i!==step){
@@ -174,12 +208,10 @@ export default function StreamScene(s:Stage){
       .to(deer,{angle:0,y:stepY,duration:.4,ease:'power2.in'},.80)
       .to(deer.scale,{x:.71,y:.71,duration:.6},.40)
     s.after(1.23,()=>{
-      s.fx('good')
+      spray(s,destination,bodyY+102,step%2===0?-1:1)
       a.sign.visible=false;a.sign.alpha=1
-      step++
-      if(step===3){reachBank();return}
-      target=letters[(step+round)%3]
-      show()
+      landed=true
+      advance()
     })
   }
   function reachBank(){

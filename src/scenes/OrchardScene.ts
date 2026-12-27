@@ -1,3 +1,4 @@
+import { getLevel } from '../store/level'
 import {Container,Graphics} from 'pixi.js'
 import {gsap} from 'gsap'
 import type {Stage} from '../engine/Stage'
@@ -90,6 +91,7 @@ export default function OrchardScene(s:Stage){
   birds[0].tint='#d9ffac'; birds[2].tint='#ffbcc3'
   const [homeX,homeY,size]=s.box('crow')
   const crow=s.puppet('crow',homeX,homeY,size)
+  const level=getLevel()
   let round=0, step=0, busy=false, singing=false
   let sequence:string[]=[], options:string[]=[]
   const practised:string[]=[]
@@ -145,7 +147,7 @@ export default function OrchardScene(s:Stage){
         .roundRect(-77,-80,154,157,43).fill(on?sun:step>i?'#21756c':paper)
         .stroke({width:8,color:ink})
       if(on)frame.roundRect(-67,-69,134,136,35).stroke({color:paper,width:7})
-      stamp.text=sequence[i]
+      stamp.text=level==='hard' && round===2?sequence[i].toLowerCase():sequence[i]
       stamp.style.fill=i<step?paper:ink
     })
     data.step=String(step+1)
@@ -161,7 +163,7 @@ export default function OrchardScene(s:Stage){
     else sequence=shuffle([...shuffle(practised).slice(0,2),...draw(late,2)])
     practised.push(...sequence)
     options=[...sequence]
-    if(round){
+    if(level==='hard' || (round && level==='medium')){
       const others=[...voiced(alphabet)].filter(c=>!sequence.includes(c))
       options.push(others[Math.floor(Math.random()*others.length)])
     }
@@ -171,7 +173,8 @@ export default function OrchardScene(s:Stage){
       group.visible=i<options.length
       if(!group.visible)return
       group.position.set(x,y);group.angle=0;group.scale.set(1)
-      text.text=round===2?options[i].toLowerCase():options[i]
+      const lower = level==='medium' ? round===2 : level==='hard' && round===1
+      text.text=lower?options[i].toLowerCase():options[i]
     })
     water.y=jugY+116
     display()
@@ -185,10 +188,10 @@ export default function OrchardScene(s:Stage){
       s.fx('tap')
       gsap.fromTo(group,{angle:-12},{angle:0,duration:.68,ease:'elastic.out(1,.23)',overwrite:true})
       // Name the chosen pebble first, then contrast it with the target.
-      // A second miss adds a visual clue without moving the hit areas.
+      // Add a visual clue sooner for beginners without moving the hit areas.
       misses++
       s.say('letter'+options[i],()=>{
-        if(misses===1){s.say('orchardHint',repeat);return}
+        if(misses < (level==='easy'?1:level==='medium'?2:3)){s.say('orchardHint',repeat);return}
         const answer=stones[options.indexOf(sequence[step])]
         for(const stamp of [slots[step].stamp,answer.text]){
           gsap.fromTo(stamp.scale,{x:1,y:1},{x:1.18,y:1.18,duration:.3,repeat:3,yoyo:true,overwrite:true})

@@ -1,3 +1,4 @@
+import { getLevel } from '../store/level'
 import { Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
@@ -137,5 +138,10 @@ export default function PondScene(s:Stage) {
   }
   let movementDone=false,voiceDone=false
   function checkEnd(){if(voiceDone&&movementDone)s.win()}
-  matching(s,{kind:'pond',guide:'tortoise',decks:['123',sample('123456',4,'5'),sample('123456789',6,'89')],collect,finish})
+  const decks = {
+    easy: ['123',sample('1234',3,'4'),'1234'],
+    medium: ['123',sample('123456',4,'5'),sample('123456789',6,'89')],
+    hard: [sample('123456',4,'56'),sample('12345678',6,'78'),sample('123456789',6,'689')]
+  }
+  matching(s,{kind:'pond',guide:'tortoise',decks:decks[getLevel()],collect,finish})
 }

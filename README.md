@@ -10,16 +10,30 @@ Help Chitranga find Munni’s Amma. Explore eight locations in any order, listen
 
 The Songbook has nine lyric sheets with movement cues and original instrumental previews. Sung recordings are still pending. Family observations stay in the browser until cleared or copied manually.
 
+## Choosing a level
+
+Choose Easy, Medium or Hard on the name screen. Easy is the default. Tap the Level button at the bottom of the map to cycle through the three settings. The choice stays on this device and changing it keeps collected clues.
+
+| Skill | Easy | Medium | Hard |
+| --- | --- | --- | --- |
+| Sequencing at Jamun | Order 1–3 with visual cues | Order 1–4 | Order 1–5 |
+| Colour sorting | 3, 3, 4 baskets | 3, 4, 6 baskets | 4, 6, 6 patterned sets |
+| Number and letter memory | 3, 3, 4 pairs | 3, 4, 6 pairs | 4, 6, 6 pairs, with mixed case in later letter rounds |
+| Repeating patterns in the Glade | AB | AAB and ABB | ABC and ABCB |
+| Alphabet in the Orchard | Uppercase | Lowercase in round three | Match across cases in both directions |
+| Stream phonics | Letters, letters, picture | Letter, picture, sound | Picture, sound, sound |
+| Rhymes at the Hollow | 2 picture choices | 3 picture choices | 4 picture choices |
+
 ## Eight stops on the trail
 
 | Location | What children do | Clue |
 | --- | --- | --- |
-| Jamun Riverbank | Count along with bouncing jamuns and find bunches of two and three | Swishing tail |
-| Potter’s Courtyard | Sort scarves and pots into three, four and six colored baskets | Orange fur |
-| Lotus Pond | Match numbers and dots behind six, eight and twelve buds | Bold stripes |
-| Peacock’s Glade | Paint two fans and join the Monsoon Dance | Padded paws |
+| Jamun Riverbank | Count along with bouncing jamuns and order fruit cards after counting | Swishing tail |
+| Potter’s Courtyard | Sort scarves and pots by colour | Orange fur |
+| Lotus Pond | Match numbers and dots behind lotus buds | Bold stripes |
+| Peacock’s Glade | Paint two fans, finish two patterns and join the Monsoon Dance | Padded paws |
 | Mango Orchard | Raise the water with lettered pebbles and follow an animated A–Z chorus | Round ears |
-| Stepping-Stone Stream | Cross three times using letters, pictures and finally sound alone | Whiskers |
+| Stepping-Stone Stream | Cross three times with letter, picture or sound cues | Whiskers |
 | Owl’s Hollow | Finish four rhymes and hear the bedtime poem | Pink nose |
 | Banyan Canopy | Pair letters, collect mangoes and wake the sleepy lion | Four strong legs and a proud purr |
 

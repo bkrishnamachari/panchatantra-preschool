@@ -5,6 +5,8 @@ import { audio } from '../engine/AudioManager'
 import { store } from '../store/gameStore'
 import { thoughtBubble } from './MapScene'
 
+import { getLevel, setLevel, levels, levelName } from '../store/level'
+
 const cream = '#fff6d8'
 const jade = '#124d47'
 const amber = '#ffcc5b'
@@ -114,11 +116,36 @@ export default function TitleScene(s: Stage) {
     book.visible=enter.visible=art.visible=false
     for(const friend of pair) friend.visible=false
     const {input,hide}=scroll(s)
+    const selectors=levels.map((level,i)=>{
+      const [x,y,w,h]=s.box(level)
+      const group=s.hud.addChild(new Container())
+      group.position.set(x,y)
+      const card=group.addChild(new Graphics())
+      const label=group.addChild(s.text(levelName(level),0,14,52))
+      const paint=()=>{
+        const chosen=getLevel()===level
+        card.clear().roundRect(-w/2,7-h/2,w,h,44).fill('#593522')
+          .roundRect(-w/2,-h/2,w,h,44).fill(chosen?jade:cream)
+          .stroke({width:chosen?8:5,color:chosen?amber:'#753f28'})
+        for(let j=0;j<=i;j++)card.star((j-i/2)*36,-33,5,15).fill(chosen?amber:'#aa5019')
+        label.style.fill=chosen?cream:jade
+      }
+      paint()
+      const hit=s.hits.bind(level,s.box(level),()=>{
+        if(step!=='name')return
+        input.blur()
+        setLevel(level)
+        selectors.forEach(item=>item.paint())
+        s.say(level)
+      })
+      return {paint,hide:()=>{group.visible=hit.visible=false}}
+    })
     s.say('welcome')
     const start=s.button('start','Start Adventure',()=>{
       if(step!=='name') return
       step='story'
       store.setState({playerName:input.value.trim().slice(0,16)})
+      selectors.forEach(item=>item.hide())
       hide()
       start.visible=pandit.visible=false
       const [dx,dy,dw]=s.box('guide')

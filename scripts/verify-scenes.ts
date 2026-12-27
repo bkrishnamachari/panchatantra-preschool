@@ -120,6 +120,12 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await page.locator('#rotate').waitFor({ state:'visible' })
     await page.setViewportSize(ipad)
     await page.locator('#rotate').waitFor({ state:'hidden' })
+    const difficulty=()=>page.evaluate(()=>localStorage.getItem('forest-level-v1'))
+    for(const key of ['hard','easy','medium']){
+      await hit('title',key)
+      await voice(key)
+      assert.equal(await difficulty(),key)
+    }
     await input.fill('Asha')
     await input.blur()
     await shoot('title')
@@ -127,9 +133,27 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await page.waitForTimeout(800)
     await hit('title','next')
     await scene('map')
+    for(const key of ['hard','easy','medium']){
+      await hit('map','difficulty')
+      await voice(key)
+      assert.equal(await difficulty(),key)
+    }
     await shoot('map')
     assert.equal((await data()).playerName, 'Asha')
 
+    async function completeTrail(id:'river'|'glade',prefix:string,steps:number){
+      for(let i=0;i<steps;i++){
+        await page.waitForFunction(p=>document.body.dataset.target?.startsWith(p),prefix)
+        const target=await page.evaluate(()=>document.body.dataset.target!)
+        if(!i){
+          await shoot(prefix)
+          const wrong=Object.keys(layouts[id]).find(k=>k!==target && k.startsWith(id==='river'?'sequence4_':'pattern') && /[0-2]$/.test(k) && !k.includes('Easy'))!
+          await hit(id,wrong)
+          await voice(prefix+'Hint')
+        }
+        await hit(id,target)
+      }
+    }
     async function ready() {
       await page.waitForFunction(()=>document.body.dataset.ready==='yes')
     }
@@ -186,6 +210,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await hit('river','berry0')
     await voice('threeHint')
     for (const i of [1,3,4]) await hit('river','berry' + i)
+    await completeTrail('river','sequence',4)
     await scene('map')
     assert.deepEqual((await data()).clues,['swishing_tail'])
     await shoot('tail')
@@ -216,6 +241,7 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     for (const key of ['pot0','fan0']) await hit('glade', key)
     await voice('glade2')
     for (const key of ['pot1','fan2']) await hit('glade', key)
+    await completeTrail('glade','pattern',2)
     await voice('dance')
     await page.waitForFunction(() => document.body.dataset.verse === '0')
     await hit('glade','rhythm')

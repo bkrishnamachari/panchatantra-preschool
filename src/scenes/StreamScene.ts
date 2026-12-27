@@ -1,3 +1,4 @@
+import { getLevel } from '../store/level'
 import {Container,Graphics} from 'pixi.js'
 import {gsap} from 'gsap'
 import type {Stage} from '../engine/Stage'
@@ -101,6 +102,11 @@ export default function StreamScene(s:Stage){
   s.root.once('destroyed',()=>hover.kill())
   s.hit('fly',()=>{s.fx('chime');gsap.fromTo(fly.scale,{x:1.5,y:1.5},{x:1,y:1,duration:.62,overwrite:true})})
   streamLife(s)
+  const cues = {
+    easy: ['letter','letter','picture'],
+    medium: ['letter','picture','sound'],
+    hard: ['picture','sound','sound']
+  }[getLevel()]
   let round=0,step=0,busy=false
   let target='', misses=0
   let order=[...letters]
@@ -121,7 +127,7 @@ export default function StreamScene(s:Stage){
     const tween=gsap.timeline();journeys.push(tween);return tween
   }
   function prompt(){
-    if(!busy)s.say((round===0?'phonics':'sound')+target)
+    if(!busy)s.say((cues[round]==='letter'?'phonics':'sound')+target)
   }
   s.hit('cue',prompt);s.hit('deer',prompt);s.hit('mouse',cheer)
   slots.forEach((x,i)=>s.hit('elephant'+i,()=>choose(i)))
@@ -130,11 +136,11 @@ export default function StreamScene(s:Stage){
     misses=0
     target=order[step]
     const visual=letters.indexOf(target)
-    name.visible=round===0
-    name.text=round===0?target:''
+    name.visible=cues[round]==='letter'
+    name.text=name.visible?target:''
     name.style.fill=color[visual]
-    icons.forEach((item,i)=>item.visible=round===1&&i===visual)
-    speaker.visible=round===2
+    icons.forEach((item,i)=>item.visible=cues[round]==='picture'&&i===visual)
+    speaker.visible=cues[round]==='sound'
     gsap.fromTo(cue.scale,{x:.8,y:.8},{x:1,y:1,ease:'back.out',duration:.45,overwrite:true})
     data.round=String(round+1)
     data.step=String(step+1);data.target='elephant'+lineup.findIndex(a=>a.letter===target)
@@ -167,11 +173,11 @@ export default function StreamScene(s:Stage){
     if(a.letter!==target){
       gsap.fromTo(a.sign,{angle:-11},{angle:0,duration:.64,ease:'elastic.out(1,.23)',overwrite:true})
       // Contrast the sound the child chose with the requested sound.
-      // Keep the final crossing auditory even when offering extra help.
+      // Keep sound-only crossings auditory even when offering extra help.
       misses++
       s.say('phonics'+a.letter,()=>{
         if(misses===1){s.say('streamHint',prompt);return}
-        const guide=round===2?speaker:lineup.find(friend=>friend.letter===target)!.mark
+        const guide=speaker.visible?speaker:lineup.find(friend=>friend.letter===target)!.mark
         gsap.fromTo(guide.scale,{x:1,y:1},{x:1.18,y:1.18,duration:.32,yoyo:true,repeat:3,overwrite:true})
         prompt()
       })

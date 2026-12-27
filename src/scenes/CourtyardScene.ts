@@ -1,3 +1,4 @@
+import { getLevel } from '../store/level'
 import {Container,Graphics,type FederatedPointerEvent} from 'pixi.js'
 import {gsap} from 'gsap'
 import type {Stage} from '../engine/Stage'
@@ -33,14 +34,20 @@ export default function CourtyardScene(s:Stage){
    }else gsap.fromTo(art,{angle:15},{angle:0,duration:1.2,ease:'elastic.out'})
   })
  }
+ const level=getLevel()
+ const counts={easy:[3,3,4],medium:[3,4,6],hard:[4,6,6]}[level]
+ const hintAfter={easy:1,medium:2,hard:3}[level]
  let round=0,locked=false
  const [lx,ly,lw,lh]=s.box('stage')
  s.panel(lx,ly,lw,lh)
  const counter=s.text('',lx,ly,54)
  const data=document.body.dataset
+ let lastOrder=""
  const chooseRound=()=>{
-  const n=[3,4,6][round],order=[...Array(n).keys()]
-  for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*i);[order[j],order[i]]=[order[i],order[j]]}
+  const n=counts[round],order=[...Array(n).keys()]
+  for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[j],order[i]]=[order[i],order[j]]}
+  if(order.join()===lastOrder) [order[0],order[1]]=[order[1],order[0]]
+  lastOrder=order.join()
   const prefix='c'+n
   let picked=-1,left=n
   const board=s.root.addChild(new Container()),items:Container[]=[],rings:Graphics[]=[]
@@ -91,7 +98,7 @@ export default function CourtyardScene(s:Stage){
    const scarf=(i+round)%2===0
    const cloth=group.addChild(s.prop(scarf?'scarf':'pot',0,0,iw*.94,iw*.94))
    cloth.tint=colors[order[i]];cloth.angle=i%2?10:-10
-   if(round===2){
+   if(round===2 || level==='hard'){
     const motif=group.addChild(new Graphics())
     for(let j=-1;j<2;j++)motif.star(j*35,scarf?0:33,5,14,7).fill('#fff2bc').stroke({color:'#6b3534',width:2})
    }
@@ -122,7 +129,7 @@ export default function CourtyardScene(s:Stage){
     if(!active())return
     if(order[picked]!==i){
      hint(baskets[i])
-     if(++misses>=2){
+     if(++misses>=hintAfter){
       const example=picked<0 ? items.find(a=>a.visible) : baskets[order[picked]]
       if(example)gsap.fromTo(example.scale,{x:1,y:1},{x:1.14,y:1.14,duration:.3,repeat:3,yoyo:true,overwrite:true})
      }

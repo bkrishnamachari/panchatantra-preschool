@@ -1,3 +1,4 @@
+import { getLevel } from '../store/level'
 import { Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
@@ -119,5 +120,10 @@ export default function CanopyScene(s:Stage) {
     }))
     s.after(5.04,()=>{movementDone=true;checkEnd()})
   }
-  matching(s,{kind:'canopy',guide:'rabbit',decks:[sample('AXOTSL',3,'A'),sample('CEFHILRSTU',4),sample('ACEFGHIJKLMNOPQRSTUVWXYZ',6,'BD')],collect,finish})
+  const decks = {
+    easy: ['AOS',sample('AXOTSL',3,'X'),sample('AXOTSL',4,'OT')],
+    medium: [sample('AXOTSL',3,'A'),sample('CEFHILRSTU',4),sample('ACEFGHIJKLMNOPQRSTUVWXYZ',6,'BD')],
+    hard: [sample('ABCDOPQR',4,'BD'),sample('ACFGHILMNSTUW',6,'MW'),sample('ABCDEFGHIJKLMNOPQRSTUVWXYZ',6,'BDPQ')]
+  }
+  matching(s,{kind:'canopy',guide:'rabbit',decks:decks[getLevel()],collect,finish})
 }

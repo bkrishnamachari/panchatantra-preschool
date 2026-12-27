@@ -1,9 +1,10 @@
+import { getLevel } from '../store/level'
 import { Container, Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
 import dialogue from '../data/dialogue.json'
 
-const pages = [
+const verses = [
   { word:'sun', choices:['jar','bun','bee'], match:1, verse:dialogue.verse1.text },
   { word:'tree', choices:['bee','shell','bun'], match:0, verse:dialogue.verse2.text },
   { word:'bell', choices:['bun','jar','shell'], match:2, verse:dialogue.verse3.text },
@@ -11,6 +12,20 @@ const pages = [
 ]
 
 export default function HollowScene(s: Stage) {
+  const level = getLevel()
+  const words = verses.map(v=>v.choices[v.match])
+  const pages = verses.map(v=>{
+    if(level==='medium') return v
+    const answer=v.choices[v.match]
+    const choices=level==='easy' ? [answer,v.choices[(v.match+1)%3]] : [...words]
+    for(let i=choices.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1))
+      ;[choices[i],choices[j]]=[choices[j],choices[i]]
+    }
+    return {...v,choices,match:choices.indexOf(answer)}
+  })
+  const prefix = level==='medium'?'choice':level+'Choice'
+  const data=document.body.dataset
   for (const id of ['owl','owlet0','owlet1']) {
     const [x,y,size] = s.box(id)
     s.puppet('owl',x,y,size,id==='owl')
@@ -31,7 +46,7 @@ export default function HollowScene(s: Stage) {
     group.once('destroyed', () => gsap.killTweensOf([group, scale]))
     group.position.set(x,y)
     const radius = w * 0.46
-    const dir = id === 'choice0' ? 1 : -1
+    const dir = x < s.box('poem')[0] ? 1 : -1
     const outline = new Graphics()
     group.addChild(outline)
     outline.circle(dir*radius*0.7, radius*1.04, 13).fill('#fdecc3')
@@ -51,7 +66,8 @@ export default function HollowScene(s: Stage) {
     clear()
     const current = pages[page]
     bubble('word',current.word)
-    current.choices.forEach((word,i) => bubble('choice'+i, word))
+    current.choices.forEach((word,i) => bubble(prefix+i,word))
+    data.target=prefix+current.match
     reading = false
     listen()
   }
@@ -101,6 +117,7 @@ export default function HollowScene(s: Stage) {
       return
     }
     queue.length = 0
+    data.target=''
     reading = true
     s.fx('good')
     gsap.to(illustrations[i+1].scale,{ x:1.12, y:1.12, duration:0.25, repeat:1, yoyo:true, overwrite:true })
@@ -118,6 +135,6 @@ export default function HollowScene(s: Stage) {
   }
   s.hit('word',listen)
   s.hit('owl',listen)
-  for (let i=0;i<3;i++) s.hit('choice'+i, () => choose(i))
+  pages[0].choices.forEach((_,i)=>s.hit(prefix+i,()=>choose(i)))
   present()
 }

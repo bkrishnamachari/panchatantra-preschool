@@ -5,16 +5,9 @@ import type { Stage } from '../engine/Stage'
 import { audio } from '../engine/AudioManager'
 import verses from '../data/festival.json'
 
-const pigments = ['#ff961e', '#14ae78', '#5453ae', '#e34059']
-const rounds = [{ pot: 0, fan: 0 }, { pot: 1, fan: 2 }]
+import { patterns, pigments, shape } from './Patterns'
 
-function shape(index: number, radius: number, color: string) {
-  const g = new Graphics()
-  if (index === 0) g.poly([0,-radius, radius,radius*0.8, -radius,radius*0.8], true)
-  else if (index === 1) g.roundRect(-radius*0.86,-radius*0.86,radius*1.72,radius*1.72,8)
-  else g.circle(0,0,radius*0.94)
-  return g.fill(color).stroke({ color:'#243d51', width: 8, join:'round' })
-}
+const rounds = [{ pot: 0, fan: 0 }, { pot: 1, fan: 2 }]
 
 export default function GladeScene(s: Stage) {
   const [px, py, size] = s.box('peacock')
@@ -91,7 +84,16 @@ export default function GladeScene(s: Stage) {
       s.after(0.72, () => {
         examples[round].visible = false
         round++
-        if (round === rounds.length) dance()
+        if (round === rounds.length) {
+          frame.visible = false
+          pots.forEach(p => { p.group.visible = false })
+          const troupe = [...dancers, ...fans.map(f => f.group)]
+          troupe.forEach(p => { p.visible = false })
+          patterns(s, () => {
+            troupe.forEach(p => { p.visible = true })
+            dance()
+          })
+        }
         else {
           examples[round].visible = true
           busy = false
@@ -135,8 +137,6 @@ export default function GladeScene(s: Stage) {
 
   function dance() {
     decorating=true
-    frame.visible = false
-    pots.forEach(p => { p.group.visible = false })
     fans[1].fan.tint = pigments[2]
     s.say('dance')
     // Animate wrappers so normal blinking and breathing continue throughout the dance.

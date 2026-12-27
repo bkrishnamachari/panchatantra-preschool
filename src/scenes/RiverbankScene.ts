@@ -4,6 +4,7 @@ import type { Stage } from '../engine/Stage'
 
 import { store } from '../store/gameStore'
 import { riverFriends } from './RiverFriends'
+import { sequence } from './Sequence'
 
 const firstVisit = [
   [2, 1, 2, 3, 2],
@@ -26,7 +27,7 @@ export default function RiverbankScene(s: Stage) {
   const cheer = riverFriends(s,()=>speaking||busy,splash)
   const basket = s.prop('basket', bx, by, bw, bh)
   const [gx, gy, gw, gh] = s.box('goal')
-  s.panel(gx, gy, gw, gh, '#fff1c9')
+  const goalPanel = s.panel(gx, gy, gw, gh, '#fff1c9')
   const goal = s.text('2', gx - 115, gy, 122, '#613371')
   const dots = [0, 1, 2].map(i => s.root.addChild(new Graphics())
     .circle(gx + i * 68, gy, 26).fill('#ffffff').stroke({ color: '#a585ac', width: 4 }))
@@ -117,12 +118,17 @@ export default function RiverbankScene(s: Stage) {
             showRound()
           })
         } else {
-          gsap.to(basket, { angle: 110, x: bx - 70, y: by + 53, duration: 0.52, ease: 'back.in(1.2)' })
-          s.after(0.53, () => {
-            s.fx('splash')
-            splash(bx - 36, by + 42, 28)
+          for (const item of [...berries.map(b=>b.group),goalPanel,goal,...dots,...sample]) {
+            item.visible=false
+          }
+          sequence(s,()=>{
+            gsap.to(basket, { angle: 110, x: bx - 70, y: by + 53, duration: 0.52, ease: 'back.in(1.2)' })
+            s.after(0.53, () => {
+              s.fx('splash')
+              splash(bx - 36, by + 42, 28)
+            })
+            s.after(1.5, () => s.win())
           })
-          s.after(1.5, () => s.win())
         }
       })
     })

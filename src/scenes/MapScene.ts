@@ -4,6 +4,7 @@ import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
 import { store,clueLine } from '../store/gameStore'
 
+import { getLevel, setLevel, levels, levelName } from '../store/level'
 const ink='#653b29'
 const paper='#fffbee'
 const locations=[
@@ -219,6 +220,19 @@ export default function MapScene(s:Stage) {
       gsap.fromTo(sign.scale,{x:.93,y:.93},{x:1,y:1,duration:.33,ease:'back.out'})
       go(id)
     })
+  }
+  if(!reveal){
+    const title=()=>'Level · '+levelName(getLevel())
+    const button=s.button('difficulty',title(),()=>{
+      if(leaving)return
+      const next=levels[(levels.indexOf(getLevel())+1)%levels.length]
+      setLevel(next)
+      label.text=title()
+      label.scale.set(1)
+      label.scale.set(Math.min(1,334/label.width))
+      s.say(next)
+    })
+    const label=button.children[1] as import('pixi.js').Text
   }
   if(reveal) {
     s.fx('good')

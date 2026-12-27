@@ -1,3 +1,4 @@
+import { getLevel } from '../store/level'
 import { Container, Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
@@ -35,6 +36,8 @@ export function timeline(s:Stage) {
 }
 
 export function matching(s: Stage, config: Config) {
+  const level = getLevel()
+  const hintAfter = level==='easy'?1:level==='hard'?3:2
   const pond = config.kind === 'pond'
   const d = document.body.dataset
   d.matchScene=config.kind
@@ -55,7 +58,9 @@ export function matching(s: Stage, config: Config) {
   }
   let showTip = () => {}
   let guide = () => {}
-  function revealCard(id:string, text:string, index:number) {
+  function revealCard(id:string, symbol:string, index:number) {
+    // A small and a capital letter share one spoken name and match key.
+    const text = symbol.toUpperCase()
     const [x,y,size] = s.box(id)
     const card = board.addChild(new Container())
     card.position.set(x,y)
@@ -71,7 +76,7 @@ export function matching(s: Stage, config: Config) {
       pond ? (index%2?'lotusPink':'lotusWhite') : 'canopyLeaf',0,0,side,side))
     const face = card.addChild(new Container())
     face.addChild(s.prop(pond?'lotusBloom':'canopyFlip',0,0,side,side))
-    face.addChild(s.text(text,0,-side*(pond ? .079 : .024),side*(pond ? .385 : .4),'#48274b'))
+    face.addChild(s.text(symbol,0,-side*(pond ? .079 : .024),side*(pond ? .385 : .4),'#48274b'))
     if (pond) {
       const count=Number(text)
       const dots = face.addChild(new Graphics())
@@ -115,11 +120,16 @@ export function matching(s: Stage, config: Config) {
 
   function start(round:number) {
     removeBoard()
-    const deck=shuffled(config.decks[round-1].repeat(2))
+    const symbols = config.decks[round-1]
+    const mixedCase = level==='hard' && !pond && round>1
+    const deck = shuffled(symbols + (mixedCase ? symbols.toLowerCase() : symbols))
+    // Select the authored grid for this deck size, independent of round.
+    const layout = [3,4,6].indexOf(symbols.length)+1
+    d.pairLayout=String(layout)
     label.text='Round '+round
-    d.pairs=JSON.stringify(deck)
+    d.pairs=JSON.stringify(deck.map(c=>c.toUpperCase()))
     d.round=String(round)
-    const cards=deck.map((v,i)=>revealCard('r'+round+'card'+i,v,i))
+    const cards=deck.map((v,i)=>revealCard('r'+layout+'card'+i,v,i))
     if(!pond){
       const rowTops=new Set(cards.map(c=>c.y-s.box(c.id)[2]*.46-25))
       for(const y of rowTops){
@@ -169,7 +179,7 @@ export function matching(s: Stage, config: Config) {
         name(next.text)
         if(!first){
           first=next
-          if(misses>=2)showTip()
+          if(misses>=hintAfter)showTip()
           return
         }
         const prior=first
@@ -178,7 +188,7 @@ export function matching(s: Stage, config: Config) {
         if(prior.text!==next.text){
           misses++
           gsap.fromTo(next.card,{angle:-7},{angle:0,duration:.66,ease:'elastic.out(1,.3)'})
-          s.after(Math.max(queued && pond ? 2.7:0,misses>=2?1.9:1.27),()=>{
+          s.after(Math.max(queued && pond ? 2.7:0,misses>=hintAfter?1.9:1.27),()=>{
             prior.turn(false)
             next.turn(false)
             lock(false)
@@ -210,7 +220,7 @@ export function matching(s: Stage, config: Config) {
   s.hit(config.guide,()=>guide())
   s.replayPrompt=()=>guide()
   s.root.once('destroyed',()=>{
-    if(d.matchScene===config.kind){delete d.matchScene;delete d.pairs;delete d.ready;delete d.round}
+    if(d.matchScene===config.kind){delete d.matchScene;delete d.pairs;delete d.pairLayout;delete d.ready;delete d.round}
   })
   start(1)
 }

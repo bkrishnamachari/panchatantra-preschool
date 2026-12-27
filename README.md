@@ -19,6 +19,14 @@ Help Chitranga find Munni’s Amma. Explore eight locations in any order, listen
 | Owl’s Hollow | Finish four rhymes and hear the bedtime poem | Pink nose |
 | Banyan Canopy | Pair letters, collect mangoes and wake the sleepy lion | Four strong legs and a proud purr |
 
+## Take the forest trail
+
+Choose a sign to follow Chitranga and Munni. Each 14½-second walk opens with a rhythmic spoken refrain over original flute and percussion, then a different encounter. Tap the fluttering companion to invite little friends along. Skip jumps to the destination. After the activity, listen to the pair talk about the clue on their walk back. A completed sign shows the friend you met. Returning to that location starts with the last line of the refrain.
+
+Tap Map mid-game for a three-second trip home without hearing an unearned clue. The game keeps progress for completed locations only.
+
+After the reunion, open **Forest Orchestra**. Tap the elephant, monkey, peacock or owl to add sounds to an eight-beat pattern. Change the tempo, clear the pattern, or go back to the reunion. To revisit the orchestra after finishing the story, tap the completed thought bubble at the crossroads.
+
 ## Play
 
 In Peacock’s Glade, paint the orange triangle and green circle to start the Monsoon Dance. Echo the ten spoken lines, clap or flap along, or tap the action button to make the peacocks respond. Try stopping the shower during the raindrop verse. Continue goes straight to the clue.
@@ -43,10 +51,14 @@ Use Node.js 24. Run `npm ci` and `npm run dev`. To try offline mode use `npm run
 
 Run `npx playwright install chromium`, `npm run build`, then `npm run test:qa`. Set `QA_CANVAS=1` for Pixi’s canvas backend on slow software GPUs. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a particular Chromium binary. Screenshots land in `qa-screenshots/`. Use `?debug=true` for hitboxes, scene jumps and clue unlock. Debug changes affect local progress.
 
-Browser checks visit all scenes on desktop and emulated iPad, check saved progress migration and rotation, then reload offline and play through the eight activities to the finale and restart. The tests skip the remainder of each musical interlude. Physical iPad Safari and playtime with preschoolers need separate testing.
+Browser checks visit all scenes on desktop and emulated iPad, check saved progress migration and rotation, then reload offline and play through the eight activities to the finale and restart. The full playthrough checks all 16 journeys and the orchestra. It skips the remainder of the peacock and orchard musical interludes. After building, run `node --import tsx scripts/verify-travel.ts` to test the shorter revisit, rotation, skips and early returns. The latter test also saves an arrival image per destination. Physical iPad Safari and playtime with preschoolers need separate testing.
 
 ## Media notes
 
 The welcome, monsoon and alphabet tracks use instrumental music with spoken dialogue or visual prompts. The orchard shows the whole alphabet. Matching targets draw from the available spoken letters (A B C D E F G H I L M N O R S T U X). Other letters appear as comparison choices. The stream teaches B, M and S. The monkey’s counting lines use edited words from the crocodile recording. Some character voices vary between takes. Several ambient interactions share short feedback sounds.
 
 The game ships with its assets. Use a disposable branch for regeneration. `npm run placeholders` rewrites the artwork and creates missing development audio with Sharp and FFmpeg. Keep the checked-in recordings for ordinary builds. For optional paid renderers see `.env.example` and `scripts/generate-assets.ts`. Running `npm run assets` without keys retains existing media. Install FFmpeg, rembg and Rhubarb for the corresponding processing steps. Never put provider credentials in Git or browser code.
+
+## Journey assets
+
+The 16 mixes in `public/assets/audio/music` use `trip-` and `back-` with the scene identifier. The timed dialogue for both directions lives in `src/data/travel.json`. Run `TRAIL_ONLY=1 node --import tsx scripts/art.ts` for the five scenery layers and `node --import tsx scripts/travelers.ts` for the articulated character atlas. These commands leave the recordings intact.

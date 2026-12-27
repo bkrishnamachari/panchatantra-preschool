@@ -31,13 +31,13 @@ class AudioManager {
     if (!this.paused) void Howler.ctx?.resume().catch(() => {})
   }
 
-  private get musicVolume() { return this.theme === 'festival' ? 0.95 : 0.48 }
+  private get musicVolume() { return (this.theme === 'festival' || /^(trip|back)-/.test(this.theme)) ? 0.95 : 0.48 }
 
   musicTime(key: string) {
     return this.theme === key && this.music ? Number(this.music.seek()) || 0 : 0
   }
 
-  playMusic(key: string, onEnd?: () => void) {
+  playMusic(key: string, onEnd?: () => void, startAt = 0) {
     if (!this.unlocked || (key === this.theme && this.music)) return
     this.theme = key
     this.music?.unload()
@@ -52,7 +52,8 @@ class AudioManager {
       this.playMusic('forest')
       onEnd?.()
     })
-    music.play()
+    const track = music.play()
+    if (startAt > 0) music.seek(startAt, track)
   }
 
   fx(key: string) {

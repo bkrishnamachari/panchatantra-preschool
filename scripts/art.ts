@@ -238,7 +238,7 @@ async function puppets(){
     await save(dim===180?'apple-touch-icon':'icon-512',at(0,0,icon,dim/600),dim)
   }
 }
-puppets()
+if (!process.env.TRAIL_ONLY) puppets()
 // Props occupy a consistent 400-unit box; the fan and pot take runtime tints.
 const frog=mirror(e(93,290,64,49,'mint',9)+e(88,332,62,19,'mint',8),200)
   +e(200,265,124,87,'mint',9)+e(200,279,92,66,'cream')
@@ -358,6 +358,39 @@ const props={scarf,wheel,vat,pigeon,marigolds,frog,flower,butterfly,basket,berry
 async function renderProps(){
   for(const [id,content] of Object.entries(props))await save('assets/props/'+id,content,400)
 }
-renderProps()
+if (!process.env.TRAIL_ONLY) renderProps()
 
-if (!process.env.SKIP_FORESTS) backgrounds()
+if (!process.env.TRAIL_ONLY && !process.env.SKIP_FORESTS) backgrounds()
+
+// Separate planes allow the forest to scroll at different speeds as the pair walks.
+async function trailArt(){
+  seed=761
+  const layer=(name:string,art:string,w:number,h:number)=>sharp(svg(art,w,h)).resize({width:2016,withoutEnlargement:true}).png({palette:true,dither:0}).toFile('public/assets/backgrounds/trail-'+name+'.png')
+  const hill=(y:number,c:string)=>p('M0 '+y+many(7,()=>`q188 ${-125-rnd(225)} 388 0`)+'v700H0Z',c)
+  const dome=(x:number,y:number,size:number)=>at(x,y,
+    p('M-64 190V0H64V190Z','#e5aa72')+p('M-79 0 Q-78 -43 0 -83 Q78 -43 79 0Z','#cf7863')+
+    line('M-84 2H84',10,'#ffe695')+line('M0 -76v-43',6,'#94514b')+
+    p('M0 -122q19 17 55 7Q28 -88 0 -98Z','#d95139')+
+    many(3,i=>at(38*i-38,20,p('M-11 60V13Q-11 3 0 0Q11 3 11 13V60Z','#9f6150'))),size)
+  const sky=p('M0 0H2520V1080H0Z','sky')+
+    many(8,i=>g('',o(1680,293,110+30*i,ivory),.094))+o(1680,293,102,ivory)+
+    many(12,i=>at(i*225,210+rnd(174),p('M-164 10 Q-162 -20 -93 -17 Q-65 -90 -13 -51 Q34 -132 82 -28 Q145 -25 157 10Z',ivory),.5+rnd(.65),0,.65))+
+    hill(499,'#96c9ad')+hill(553,'#6cb198')+dome(1110,462,.59)+dome(1290,475,.61)+dome(1200,425,.85)+
+    many(29,i=>treeTop(i*94,558+rnd(45),.36+rnd(.41),'#398d77','#87c06c'))+
+    p('M0 555H2520V1080H0Z','river')+many(140,()=>e(rnd(2520),560+rnd(139),9+rnd(65),2+rnd(4),'#bce3b1'))
+  await layer('hills',sky,2520,1080)
+  const road=p('M0 58H1920V500H0Z','lawn')+many(80,i=>e(24*i,58,27+rnd(40),12+rnd(22),'#9bb957'))+
+    many(110,i=>at(18*i,74+rnd(34),spray(0,0,.19+rnd(.35))))+
+    p('M0 126Q470 167 960 126T1920 126V398Q1470 353 960 398T0 398Z','cream')+
+    many(166,()=>e(rnd(1920),157+rnd(207),3+rnd(24),2+rnd(5),pick(['#e7bf79','#fff5ce','#f6d38a'])))+
+    many(72,()=>at(rnd(1920),80+rnd(41),bloom(pick([rose,ivory,gold])),.3+rnd(.55)))
+  await layer('path',road,1920,500)
+  const canopy= many(12,i=>treeTop(i*130,36+rnd(54),1.15,'#216b55','#92bc57'))+
+    many(19,i=>at(i*81,95+rnd(24),leaf('#438842','#adc15d'),.55+rnd(.76),120+rnd(102)))
+  await layer('boughs',canopy,1440,300)
+  await layer('tree',at(96,-5,trunk(false),.94)+many(9,i=>spray(70+48*i,750,.58+rnd(.58)))+
+    many(10,i=>treeTop(i*86,14+rnd(65),1,'#266748','#85b24e')),900,790)
+  await layer('flowers',many(25,i=>spray(i*58,233,.79+rnd(1.14)))+
+    many(30,i=>at(57*i,110+rnd(109),bloom(pick([ivory,gold,rose,'#ee6041'])),.55+rnd(1.2))),1440,240)
+}
+if(!process.env.SKIP_FORESTS) void trailArt()

@@ -76,6 +76,14 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
       await scene('title')
       await shoot('cover')
     }
+    if (!debug) await page.evaluate(() => {
+      const played:string[]=[]
+      new MutationObserver(()=>{
+        const trip=document.body.dataset.journey
+        if(trip && played.at(-1)!==trip)played.push(trip)
+        document.body.dataset.travelLog=JSON.stringify(played)
+      }).observe(document.body,{attributes:true,attributeFilter:['data-journey']})
+    })
     await hit('title','enter')
     const input = page.locator('input')
     await input.waitFor({ state:'visible' })
@@ -226,9 +234,21 @@ async function verify(browser: Browser, url: string, touch: boolean, debug: bool
     await scene('finale')
     assert.deepEqual((await data()).clues,['swishing_tail','orange_fur','bold_stripes','padded_paws','round_ears','ticklish_whiskers','pink_nose','strong_legs_purr'])
     assert.deepEqual((await data()).completedGames,['river','courtyard','pond','glade','orchard','stream','hollow','canopy'])
+    const trips=await page.evaluate(()=>JSON.parse(document.body.dataset.travelLog!))
+    assert.deepEqual(trips,['river','courtyard','pond','glade','orchard','stream','hollow','canopy']
+      .flatMap(id=>['trip-'+id,'back-'+id]))
     await voice('farewell')
     await page.waitForTimeout(950)
     await shoot('finale')
+    await hit('finale','orchestra')
+    await page.waitForTimeout(700)
+    for (const part of ['drum','mallet','shake','bell','tempo']) {
+      await hit('finale',part)
+      await page.waitForTimeout(300)
+    }
+    await shoot('orchestra')
+    await hit('finale','clear')
+    await hit('finale','return')
     await hit('finale','again')
     await scene('title')
     assert.deepEqual((await data()).clues,[])

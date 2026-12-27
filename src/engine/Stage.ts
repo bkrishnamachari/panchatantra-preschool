@@ -19,6 +19,7 @@ export class Stage{
  private guarded=false
  won=false
  constructor(public id:string,public reveal:boolean,public go:(scene:string)=>void){
+  if(id==='journey')return
   const bg=this.root.addChild(new Sprite(Assets.get('./assets/backgrounds/'+id+'.png')))
   bg.width=1920;bg.height=1080
   if(!['pond','courtyard','canopy','orchard','stream'].includes(id))for(const key of ['butterfly','flower','frog']){

@@ -1,4 +1,5 @@
 import { Container, Graphics, ColorMatrixFilter } from 'pixi.js'
+import { hostFor } from '../engine/Journey'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
 import { store,clueLine } from '../store/gameStore'
@@ -138,7 +139,14 @@ export default function MapScene(s:Stage) {
     badge.circle(cx,0,81).fill(ink)
       .circle(cx,0,75).fill(accent)
       .circle(cx,0,69).fill(paper)
-    sign.addChild(['owl','peacock','elephant'].includes(icon)?s.puppet(icon,cx,0,136,false):s.prop(icon,cx,0,128,128))
+    const known=completedGames.includes(id)
+    const host=known?hostFor(id):icon
+    const portrait=sign.addChild(known||['owl','peacock','elephant'].includes(icon)
+      ?s.puppet(host,cx,0,146,false):s.prop(icon,cx,0,128,128))
+    if(known){
+      gsap.to(portrait,{angle:-9,y:-9,yoyo:true,repeat:-1,duration:.55,repeatDelay:1.34+locations.findIndex(l=>l.id===id)*.17})
+      if(completedGames.at(-1)===id)gsap.from(portrait.scale,{x:.1,y:.1,duration:.75,ease:'back.out(2)'})
+    }
     const label=sign.addChild(s.text(name,59,0,61,'#522d29'))
     label.scale.set(Math.min(1,(w-219)/label.width))
     if(completedGames.includes(id)){
@@ -146,7 +154,11 @@ export default function MapScene(s:Stage) {
         .moveTo(w/2-52,-h/2+23).lineTo(w/2-38,-h/2+38).lineTo(w/2-9,-h/2+5)
         .stroke({color:paper,width:11,join:'round',cap:'round'})
     }
-    s.hit(id,()=>{if(!reveal) go(id)})
+    s.hit(id,()=>{
+      if(reveal||leaving)return
+      gsap.fromTo(sign.scale,{x:.93,y:.93},{x:1,y:1,duration:.33,ease:'back.out'})
+      go(id)
+    })
   }
   if(reveal) {
     s.fx('good')

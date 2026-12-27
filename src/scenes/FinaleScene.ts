@@ -1,3 +1,4 @@
+import { makeBand } from './Orchestra'
 import { Graphics } from 'pixi.js'
 import { gsap } from 'gsap'
 import type { Stage } from '../engine/Stage'
@@ -40,6 +41,12 @@ export default function FinaleScene(s:Stage) {
         leaving=true
         store.setState({...empty,playerName:''})
         s.go('title')
+      })
+      let openBand: (() => void) | undefined
+      s.button('orchestra','Forest Orchestra',()=>{
+        if(leaving) return
+        openBand ??= makeBand(s)
+        openBand()
       })
       s.button('back','Back to Map',()=>{
         if(leaving) return

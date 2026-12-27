@@ -21,7 +21,7 @@ Help Chitranga find Munni’s Amma. Explore eight locations in any order, listen
 
 ## Take the forest trail
 
-Choose a sign to follow Chitranga and Munni. Each 14½-second walk opens with an instrumental flute and percussion theme, then a different encounter. Tap the fluttering companion to invite little friends along. Skip jumps to the destination. After the activity, listen to the pair talk about the clue on their walk back. A completed sign shows the friend you met. Returning to that location plays a shorter instrumental introduction.
+Choose a sign to follow Chitranga and Munni. Each 14½-second walk opens with a variation on the flute and percussion theme, then a different encounter. Tap the fluttering companion to invite little friends along. Skip jumps to the destination. After the activity, listen to the pair talk about the clue on their walk back. A completed sign shows the friend you met. Returning to that location plays a shorter instrumental introduction.
 
 Tap Map mid-game for a three-second trip home without hearing an unearned clue. The game keeps progress for completed locations only.
 

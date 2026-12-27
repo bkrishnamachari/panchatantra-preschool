@@ -1,0 +1,125 @@
+import { Container, Graphics } from 'pixi.js'
+import { gsap } from 'gsap'
+import type { Stage } from '../engine/Stage'
+
+const bunches = [
+  [2, 1, 2, 3, 2],
+  [1, 3, 2, 3, 3]
+]
+
+export default function RiverbankScene(s: Stage) {
+  const [mx, my, mw] = s.box('monkey')
+  const [cx, cy, cw] = s.box('croc')
+  const [bx, by, bw, bh] = s.box('basket')
+  s.puppet('monkey', mx, my, mw)
+  s.puppet('croc', cx, cy, cw)
+  const basket = s.prop('basket', bx, by, bw, bh)
+  const [gx, gy, gw, gh] = s.box('goal')
+  s.panel(gx, gy, gw, gh, '#fff1c9')
+  const goal = s.text('2', gx - 115, gy, 122, '#613371')
+  const dots = [0, 1, 2].map(i => s.root.addChild(new Graphics())
+    .circle(gx + i * 68, gy, 26).fill('#ffffff').stroke({ color: '#a585ac', width: 4 }))
+  let round = 0
+  let caught = 0
+  let flying = 0
+  let busy = false
+  let hintUntil = 0
+  let hints = 0
+
+  const berries = bunches[0].map((number, i) => {
+    const id = 'berry' + i
+    const [x, y, w, h] = s.box(id)
+    const group = s.root.addChild(new Container())
+    group.position.set(x, y)
+    // Keep the pictured quantity in sync with the numeral, even on distractors.
+    const fruit = bunches.map(row => {
+      const key = row[i] === 3 ? 'berry' : 'berry' + row[i]
+      return group.addChild(s.prop(key, 0, -32, w * 0.8, h * 0.8))
+    })
+    group.addChild(new Graphics())
+      .circle(0, 89, 53).fill('#fff6dc').stroke({ color: '#5c325d', width: 8 })
+      .circle(0, 89, 45).stroke({ color: '#e0a353', width: 3 })
+    const stamp = group.addChild(s.text(String(number), 0, 89, 88, '#492955'))
+    s.hit(id, () => {
+      if (busy || !group.visible || taken.has(i)) return
+      if (bunches[round][i] !== round + 2) {
+        gsap.fromTo(group, { rotation: -0.13 }, { rotation: 0, duration: 0.68, ease: 'elastic.out(1,0.28)', overwrite: true })
+        if (performance.now() > hintUntil) {
+          hintUntil = performance.now() + 2300
+          s.say(hints++ % 2 === 0 ? 'riverHint' : 'riverHint2')
+          gsap.fromTo(goal, { angle: -12 }, { angle: 0, duration: 1, ease: 'elastic.out(1,0.28)' })
+        }
+        return
+      }
+      taken.add(i)
+      flying++
+      s.fx('good')
+      s.root.addChild(group)
+      const toss = gsap.timeline()
+      group.once('destroyed', () => toss.kill())
+      toss.to(group, { x: bx, angle: 340, duration: 0.74, ease: 'sine.inOut' })
+      toss.to(group.scale, { x: 0.35, y: 0.35, duration: 0.74 }, 0)
+      toss.to(group, { y: y - 103, duration: 0.24, ease: 'sine.out' }, 0)
+        .to(group, { y: by - 49, duration: 0.5, ease: 'power2.in' }, 0.24)
+      s.after(0.75, () => {
+        group.visible = false
+        flying--
+        dots[caught++].tint = '#5f337a'
+        splash(bx, by - 53, 8)
+        if (flying || caught < dots.length) return
+        busy = true
+        if (round === 0) {
+          s.after(0.38, () => {
+            round++
+            showRound()
+          })
+        } else {
+          gsap.to(basket, { angle: 110, x: bx - 70, y: by + 53, duration: 0.52, ease: 'back.in(1.2)' })
+          s.after(0.53, () => {
+            s.fx('splash')
+            splash(bx - 36, by + 42, 28)
+          })
+          s.after(1.5, () => s.win())
+        }
+      })
+    })
+    return { group, stamp, fruit, x, y }
+  })
+  s.root.once('destroyed', () => {
+    gsap.killTweensOf([goal, basket, ...berries.flatMap(({ group }) => [group, group.scale])])
+  })
+  const taken = new Set<number>()
+  function showRound() {
+    busy = false
+    caught = 0
+    taken.clear()
+    dots.forEach(dot => { dot.tint = '#fae0bf' })
+    goal.text = String(round + 2)
+    berries.forEach(({ group, stamp, fruit, x, y }, i) => {
+      group.visible = true
+      group.position.set(x, y)
+      group.rotation = 0
+      group.scale.set(1)
+      fruit.forEach((sprite, index) => { sprite.visible = index === round })
+      stamp.text = String(bunches[round][i])
+      gsap.from(group.scale, { x: 0.65, y: 0.65, duration: 0.45, delay: i * 0.06, ease: 'back.out(2)' })
+    })
+    s.say('river' + (round + 1))
+  }
+  function splash(x: number, y: number, count: number) {
+    for (let i = 0; i < count; i++) {
+      const drop = s.root.addChild(new Graphics())
+        .ellipse(0, 0, 7 + i % 6, 18).fill(i % 2 ? '#94eff1' : '#fffadd')
+      const arc = gsap.timeline()
+      drop.once('destroyed', () => arc.kill())
+      drop.position.set(x, y)
+      const spread = (i / (count - 1) - 0.5) * (count > 8 ? 680 : 365)
+      arc.to(drop, { x: x + spread, angle: spread / 3, duration: 0.66 })
+      arc.to(drop, { y: y - 90 - Math.random() * 138, duration: 0.31, ease: 'sine.out' }, 0)
+        .to(drop, { y: y + 50, alpha: 0, duration: 0.35, ease: 'power2.in' }, 0.31)
+      s.after(0.7, () => drop.destroy())
+    }
+  }
+  s.hit('goal', () => { if (!busy) s.say('river' + (round + 1)) })
+  showRound()
+}

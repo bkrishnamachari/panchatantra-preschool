@@ -1,0 +1,6 @@
+node_modules
+upload
+dist
+.env
+.codex
+qa-screenshots

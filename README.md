@@ -6,6 +6,10 @@ Help Chitranga find Munni’s Amma. Explore eight locations in any order, listen
 
 ![The Forest of Friends](docs/cover.png)
 
+[Forest Songbook](https://panchatantra-forest-friends.bhaskark2.chatgpt.site/songbook.html) · [Seven-phase dashboard](https://panchatantra-forest-friends.bhaskark2.chatgpt.site/dashboard.html) · [Family observation checklist](https://panchatantra-forest-friends.bhaskark2.chatgpt.site/playtest.html)
+
+The Songbook has nine lyric sheets with movement cues and original instrumental previews. Sung recordings are still pending. Family observations stay in the browser until cleared or copied manually.
+
 ## Eight stops on the trail
 
 | Location | What children do | Clue |
@@ -28,6 +32,8 @@ Tap Map mid-game for a three-second trip home without hearing an unearned clue. 
 After the reunion, open **Forest Orchestra**. Tap the elephant, monkey, peacock or owl to add sounds to an eight-beat pattern. Change the tempo, clear the pattern, or go back to the reunion. To revisit the orchestra after finishing the story, tap the completed thought bubble at the crossroads.
 
 ## Play
+
+Tap the guide bird to find an unvisited stop, or tap Munni or the stars to hear earned clues. Sort by tapping or dragging. In memory games, tap the guide to get a sparkle hint. In the orchard all 26 letter names are available. The stream practises B, M and S. In Owl’s Hollow the owl names each picture before giving a hint or reading the verse. Tap Amma to repeat the hug and Chitranga for a group wave.
 
 At Jamun Riverbank, tap the little fruit above the number to count again. Tap the monkey, wait for him to land, then tap the crocodile for a surprise. After earning the clue, come back for shuffled bunches and try finding them before asking for help.
 

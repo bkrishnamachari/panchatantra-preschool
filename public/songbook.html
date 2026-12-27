@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#124e43">
+<title>Forest Songbook · The Forest of Friends</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--leaf:#124e43;--rust:#99401f;--paper:#fffcf0;--gilt:#ffce65}
+*{box-sizing:border-box}
+body{margin:0;color:#312e29;background:#e8f0df;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+header{background:var(--leaf);border-bottom:3px solid #dda14b;color:#fff8e1}
+header div,main{width:min(70rem,96%);margin:auto}
+header div,nav,.player,.time,.return,.brand,.ribbon{display:flex;align-items:center}
+header div,nav,.time,.ribbon{justify-content:space-between}
+header div{padding:.78rem .25rem;gap:.5rem}
+.brand{font:bold clamp(1.08rem,3vw,1.7rem) Georgia,serif;gap:.48rem}
+svg{height:1.35em;width:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand svg{color:var(--gilt)}
+a,button,select{color:var(--leaf);text-decoration:none;font:inherit;font-weight:700;cursor:pointer;min-height:46px;touch-action:manipulation}
+.return{font-size:.91rem;color:#fff4da;gap:.38rem;padding-inline:.5rem}
+button{background:transparent;border:none;border-radius:1rem}
+:focus-visible{outline:4px solid #cb4c22;outline-offset:3px}
+header :focus-visible,#play:focus-visible{outline-color:#ffe49d}
+.return:hover{text-decoration:underline}
+nav{gap:.45rem;padding:.75rem .2rem}
+nav button{display:flex;align-items:center;justify-content:center;gap:.15rem;padding:.3rem .7rem;min-width:46px}
+nav button:hover{background:#d2e5c9}
+select{appearance:auto;border:1px solid #afc7b3;background:#fffff9;border-radius:.8rem;max-width:100%;min-width:0;padding:0 .62rem;font-size:1rem}
+.book{background:var(--paper);border-radius:1.6rem;box-shadow:0 4px #f8e6bc,0 6px #b78b56,0 12px 22px #274b381a;display:grid;grid-template-columns:43% 57%;margin-bottom:2rem}
+.cover{position:sticky;align-self:start;top:.5rem;text-align:center;min-width:0;padding-bottom:1.4rem}
+.picture{position:relative;isolation:isolate;overflow:hidden;border-radius:1.6rem 0 0 0;aspect-ratio:1.78;background:#d7ebcd}
+#forest{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#friend{position:absolute;inset:4% 0 3%;height:93%;width:auto;max-width:95%;margin:auto;aspect-ratio:1;filter:drop-shadow(1px 5px 2px #46231944);transform-origin:bottom center}
+#friend img{position:absolute;width:100%;height:100%;inset:0}
+.picture:after{content:"";position:absolute;bottom:-1.4rem;left:-10%;width:120%;height:2.15rem;background:var(--paper);border-radius:50%}
+#place{font-size:.85rem;color:var(--rust);margin:.6rem auto .35rem;letter-spacing:.11em;font-weight:800;text-transform:uppercase}
+h1{font:bold clamp(1.85rem,3.4vw,2.75rem)/1.1 Georgia,serif;color:var(--leaf);margin:.25rem auto 1.2rem;width:94%;text-wrap:balance}
+.player{background:var(--leaf);border-radius:1.25rem;color:var(--paper);gap:.88rem;padding:.9rem 1.1rem;margin:0 7%;text-align:left}
+#play{border-radius:50%;background:var(--gilt);width:3.5rem;height:3.5rem;flex:none;display:grid;place-items:center;box-shadow:0 3px #c18130}
+#play:hover{background:#ffe39f}
+#play svg{fill:currentColor;stroke-width:1.2;width:1.7rem;height:1.7rem}
+.controls{flex:1;min-width:0}
+.controls strong{font-size:1rem;display:block}
+#seek{display:block;width:100%;margin:0;min-height:26px;accent-color:var(--gilt);cursor:pointer}
+#seek:focus-visible{outline-color:var(--gilt)}
+.time{font-size:.83rem;color:#ffedc9;font-variant-numeric:tabular-nums}
+#message:empty{display:none}
+#message{font-weight:700;color:var(--rust);margin:.65rem 7%}
+.cue{margin:1.3rem 9% .2rem;color:#414c36;font-size:1.1rem;line-height:1.45;text-wrap:balance}
+.cue strong{display:block;color:var(--rust);font-size:.89rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.23rem}
+.page{padding:1.6rem clamp(1.1rem,4vw,3.4rem) 2rem;min-width:0;background:linear-gradient(90deg,#c7a65c29,transparent 1.2rem);border-left:1px solid #d9c396}
+.ribbon{gap:1rem;border-bottom:1px solid #ddcdb1;color:var(--leaf);padding-bottom:.55rem;font-weight:800}
+#size{min-width:3.5rem;background:#e3efd7;font-size:1.05rem;border-radius:.75rem}
+#size[aria-pressed=true]{color:white;background:var(--leaf)}
+h2{font-size:1rem;line-height:1.3;color:var(--rust);margin:1.18rem 0 .34rem;display:flex;align-items:center;gap:.5rem}
+h2:before{content:"";width:.49rem;height:.49rem;border-radius:50% 0 50% 0;background:#c67621;transform:rotate(30deg);flex:none}
+.lines{font:clamp(1.15rem,1.96vw,1.4rem)/1.42 Georgia,serif}
+.large .lines{font-size:1.75rem}
+.lines p{margin:0;padding-left:.8em;text-indent:-.8em;overflow-wrap:anywhere}
+footer{color:#6c5e44;text-align:center;font-size:.95rem;padding:0 1rem calc(1.7rem + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:no-preference){
+ .playing #friend{animation:sway 1.5s ease-in-out alternate infinite}
+ @keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-2%)}}
+}
+@media(max-height:740px){.cover{position:static}}
+@media(max-width:760px){
+ header div,main{width:min(97%,34rem)}
+ .book{display:block}
+ .page{background:none;border:0;padding:0 1.15rem 1.6rem}
+ .picture{border-radius:1.6rem 1.6rem 0 0;height:clamp(8.8rem,43vw,13rem);width:100%}
+ .cover{position:static;padding-bottom:1rem}
+ .player{margin:0 4%;padding:.72rem .84rem;gap:.75rem}
+ .cue{margin:.85rem 6% 0;font-size:1.02rem}
+ .cue strong{font-size:.81rem}
+ h1{margin-bottom:.8rem}
+ #place{margin-top:.25rem;font-size:.76rem}
+ nav{padding:.4rem 0;gap:.12rem}
+ nav button span,.return span{display:none}
+ select{flex:1}
+ nav button{padding:.18rem}
+ .return{font-size:.8rem;gap:.1rem}
+ header div{padding:.24rem .38rem}
+ .brand{gap:.24rem}
+ .time{font-size:.78rem}
+ .controls strong{font-size:.93rem}
+}
+@media(max-width:360px){.brand svg{display:none}.player{margin:0 2%}#play{width:3rem;height:3rem}}
+</style>
+</head>
+<body>
+<header><div>
+<span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-4-4-10-2v15q6-2 10 2 4-4 10-2V4q-6-2-10 2v15M5 9l4 1m6 0 4-1"/></svg>Forest Songbook</span>
+<a class="return" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>Back to game</a>
+</div></header>
+<main>
+<nav aria-label="Choose a song">
+<button id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg><span>Previous</span></button>
+<select id="songs" aria-label="Song list"></select>
+<button id="next" aria-label="Next song"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></button>
+</nav>
+<article class="book">
+<div class="cover">
+<div class="picture" aria-hidden="true"><img alt="" id="forest"><div id="friend"></div></div>
+<div aria-live="polite" aria-atomic="true"><div id="place"></div><h1 id="name"></h1></div>
+<div class="player">
+<audio id="track" preload="metadata"></audio>
+<button id="play" aria-label="Play instrumental preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M6 3v18l14-9Z"/></svg></button>
+<div class="controls">
+<strong>Instrumental preview</strong>
+<input id="seek" aria-label="Preview position" type="range" value="0" min="0" max="1" step="0.1" disabled>
+<div class="time"><span>Music only</span><span id="stamp">0:00</span></div>
+</div>
+</div>
+<div id="message" role="status"></div>
+<div class="cue"><strong>Join in</strong><span id="move"></span></div>
+</div>
+<div class="page">
+<div class="ribbon"><span id="count"></span><button id="size" aria-label="Larger lyrics" aria-pressed="false">A＋</button></div>
+<div id="lyrics"></div>
+</div>
+</article>
+</main>
+<footer>The Forest of Friends · Panchatantra Preschool</footer>
+<script>
+const songs = [
+  {
+    "name": "The Road to Amma",
+    "place": "Travel theme",
+    "actor": "deer",
+    "cue": "Walk in pairs. Echo the last word of each line.",
+    "verses": [
+      [
+        "Chitranga",
+        "Who left little prints in the dust?",
+        "Who made a bridge of a log for us?",
+        "Who put a feather in my hair?",
+        "Munni, were you sitting there?"
+      ],
+      [
+        "Together",
+        "Off we go, you and me,",
+        "Past the flowers, past the tree.",
+        "Paws and hooves upon the ground,",
+        "Somewhere Amma will be found!"
+      ],
+      [
+        "Munni",
+        "One ear up! I hear a bee.",
+        "One ear down! A seed for me.",
+        "I’ll plant it here beside the track",
+        "So we’ll have shade when we come back."
+      ],
+      [
+        "Reunion chorus",
+        "Here we are, one, two, three!",
+        "Amma, look! I saved a seed.",
+        "Paws and hooves upon the ground,",
+        "Amma held me when we found",
+        "Each other!"
+      ]
+    ]
+  },
+  {
+    "name": "Purple Nose",
+    "place": "Jamun Riverbank",
+    "actor": "monkey",
+    "cue": "Show two fingers, then three. Touch your nose on “plop.”",
+    "verses": [
+      [
+        "Monkey",
+        "I shook a branch above the pool.",
+        "The water wore a crown of jewels.",
+        "Two rolled left and three rolled right,",
+        "And one went bouncing out of sight."
+      ],
+      [
+        "Everyone",
+        "Plip, plip! Two in a row.",
+        "Plip, plip, plip! Three down below.",
+        "Where did the littlest jamun go?",
+        "Plop! On Chitranga’s nose!"
+      ],
+      [
+        "Crocodile",
+        "I have a basket on my back,",
+        "A purple stain upon my hat.",
+        "I’ve counted every berry twice.",
+        "That walking one looks rather nice!"
+      ],
+      [
+        "Call and answer",
+        "Whose nose?  His nose!",
+        "What grows?  Who knows?",
+        "If he stands still until next June,",
+        "Will we have a jamun tree to prune?"
+      ]
+    ]
+  },
+  {
+    "name": "Even My Shadow’s Blue",
+    "place": "Potter’s Courtyard",
+    "actor": "jackal",
+    "cue": "The jackal makes a grand bow. Everyone answers “Blue!”",
+    "verses": [
+      [
+        "Chandarava",
+        "I dipped a toe into the dye",
+        "To see if it was wet or dry.",
+        "My left foot slipped, my right foot flew.",
+        "I came up quite a different hue."
+      ],
+      [
+        "Everyone",
+        "What about your ears?  Blue!",
+        "What about your toes?  Blue!",
+        "What about the very little tip",
+        "Of your very long nose?  Blue!"
+      ],
+      [
+        "Chandarava",
+        "A golden scarf, a crimson pot,",
+        "A green one with a yellow dot.",
+        "I put them back in proper rows",
+        "And shook the drips out of my clothes."
+      ],
+      [
+        "Final bow",
+        "One last thing I wish I knew.",
+        "Who painted my poor shadow blue?",
+        "I bowed to him. He bowed to me.",
+        "We sneezed together. One, two, three!"
+      ]
+    ]
+  },
+  {
+    "name": "A Pocket Full of Pairs",
+    "place": "Lotus Pond",
+    "actor": "tortoise",
+    "cue": "Open both hands like flowers. Pause for the children to answer.",
+    "verses": [
+      [
+        "Kambugriva",
+        "I packed a picnic for my flight,",
+        "Two seeds in pink, two seeds in white.",
+        "I put them in my pockets. Well…",
+        "Where are the pockets on a shell?"
+      ],
+      [
+        "Swans and children",
+        "Fold a flower. Peek inside.",
+        "Where does its little twin like to hide?",
+        "Two blue dots!  Two blue dots!",
+        "One for each of our picnic pots."
+      ],
+      [
+        "Kambugriva",
+        "Two white wings on either side,",
+        "A stick to hold on for the ride.",
+        "I really mustn’t say a word.",
+        "But have you heard about the bird—"
+      ],
+      [
+        "Everyone",
+        "Splash!  Was that a fish?",
+        "Splash!  A picnic dish?",
+        "Two wet feet and one wet head.",
+        "I think I’ll take the boat instead!"
+      ]
+    ]
+  },
+  {
+    "name": "Here Comes the Rain",
+    "place": "Peacock’s Glade",
+    "actor": "peacock",
+    "cue": "Clap twice. Stamp three times. Freeze when the rain stops.",
+    "verses": [
+      [
+        "Peacock",
+        "A little cloud as round as round",
+        "Was looking for a place to land.",
+        "I shook my fan. It tumbled down",
+        "And put a puddle in my hand."
+      ],
+      [
+        "Everyone",
+        "Clap, clap! Here comes the rain!",
+        "Your turn now. Clap it again!",
+        "Stomp like an elephant, one, two, three!",
+        "Shake the mangoes off the tree!"
+      ],
+      [
+        "Munni",
+        "An orange triangle for my crown,",
+        "A green, green circle spinning round.",
+        "A square of sky between my toes.",
+        "A little rainbow on my nose."
+      ],
+      [
+        "Everyone",
+        "Flap like a peacock, blue and green!",
+        "Show me the biggest wings I’ve seen.",
+        "Pitter-patter, drip, drop, plop!",
+        "Can you make the raindrops stop?"
+      ]
+    ]
+  },
+  {
+    "name": "Up Goes the Water",
+    "place": "Mango Orchard",
+    "actor": "crow",
+    "cue": "Echo the letters. Raise one hand a little higher after each plunk.",
+    "verses": [
+      [
+        "Laghupatanaka",
+        "My beak is short, the jug is tall.",
+        "I cannot reach the drink at all.",
+        "A little stone, a little sound…",
+        "The water’s coming off the ground!"
+      ],
+      [
+        "Everyone",
+        "A, B, C!  A, B, C!",
+        "Drop a little stone for me.",
+        "Down goes the pebble, plunk, plunk, plunk!",
+        "Up goes the water, glug, glug, glug!"
+      ],
+      [
+        "Songbirds",
+        "D, E, F, G, high in the tree,",
+        "H, I, J, K, looking down at me.",
+        "L, M, N, O, P, pebbles in a pile,",
+        "Q, R, S, T, just a little while!"
+      ],
+      [
+        "Laghupatanaka and children",
+        "U, V, W, almost at the top!",
+        "X, Y, Z, one last drop!",
+        "Down goes my beak. What do you think?",
+        "At last, at last, a lovely drink!"
+      ]
+    ]
+  },
+  {
+    "name": "Elephants on Tiptoe",
+    "place": "Stepping-Stone Stream",
+    "actor": "elephant",
+    "cue": "Make the first sound of each word. Whisper the last line.",
+    "verses": [
+      [
+        "Hiranyaka",
+        "The biggest foot I ever saw",
+        "Was standing by my little paw.",
+        "I said, “Can you walk quietly?”",
+        "He said, “As quietly as a flea.”"
+      ],
+      [
+        "Everyone",
+        "Tiptoe, tiptoe, big grey toes.",
+        "Up curls a trunk. Out a bubble goes!",
+        "B for bubble, bouncing by.",
+        "M for mouse. That mouse is I!"
+      ],
+      [
+        "Munni",
+        "A little light went blinking green.",
+        "I jumped across the silver stream.",
+        "I turned around and saw, instead",
+        "Of stepping stones, a row of heads!"
+      ],
+      [
+        "Everyone",
+        "S for softly, S for slow,",
+        "S for the splash when we all let go!",
+        "Did we wake the sleeping fish?",
+        "Shh… I only heard a swish."
+      ]
+    ]
+  },
+  {
+    "name": "The Moon Lost Her Spoon",
+    "place": "Owl’s Hollow",
+    "actor": "owl",
+    "cue": "Let children supply the last rhyme in each pair of lines.",
+    "verses": [
+      [
+        "Owl",
+        "The moon came down at half past two.",
+        "She tapped my tree and whispered, “Who",
+        "Has seen my little silver spoon?",
+        "I need my supper very soon!”"
+      ],
+      [
+        "Children",
+        "Moon, spoon!  Light, night!",
+        "Look for something curved and bright.",
+        "Tree, bee!  Chair, bear!",
+        "Has anybody looked up there?"
+      ],
+      [
+        "Owl",
+        "We asked a bat beneath a hat.",
+        "We asked a snail beside a pail.",
+        "We asked a fox inside a box",
+        "Who lent us both his woolly socks."
+      ],
+      [
+        "Munni",
+        "I saw it in the pond below,",
+        "A little curve of silver glow.",
+        "The moon looked down and laughed with me.",
+        "“That spoon’s my own reflection, see?”"
+      ]
+    ]
+  },
+  {
+    "name": "Please Don’t Wake the Lion",
+    "place": "Banyan Canopy",
+    "actor": "lion",
+    "cue": "Start in a whisper. Let the children make the lion’s enormous yawn.",
+    "verses": [
+      [
+        "Chaturaka",
+        "A mango’s hanging by a thread",
+        "Above a very sleepy head.",
+        "If I can find two leaves the same,",
+        "It might come down. Shall we play a game?"
+      ],
+      [
+        "Everyone",
+        "Hush, hush, leaf by leaf.",
+        "There’s a lion underneath.",
+        "Find two As and down it goes…",
+        "Catch it quick before his nose!"
+      ],
+      [
+        "Munni",
+        "Two round Os like open eyes,",
+        "Two tall Ms like mountains rise.",
+        "I found two Bs behind a twig.",
+        "That last mango’s rather big…"
+      ],
+      [
+        "Bhasuraka",
+        "Who woke me up? Who shook my tree?",
+        "Who saved the biggest one for me?",
+        "I’ll tell you where your Amma went.",
+        "Come close and hear my purr, dear friend."
+      ]
+    ]
+  }
+]
+const el=id=>document.getElementById(id)
+const audio=el('track'), seek=el('seek'), list=el('songs')
+const scenes=['title','river','courtyard','pond','glade','orchard','stream','hollow','canopy']
+songs.forEach((s,i)=>list.add(new Option((i+1)+'. '+s.name,i)))
+function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function update(){
+  const ready=Number.isFinite(audio.duration)&&audio.duration>0
+  seek.disabled=!ready
+  seek.max=ready?audio.duration:1
+  seek.value=audio.currentTime
+  const stamp=clock(audio.currentTime)+(ready?' / '+clock(audio.duration):'')
+  seek.setAttribute('aria-valuetext',stamp)
+  el('stamp').textContent=stamp
+}
+function playback(){
+  const playing=!audio.paused&&!audio.ended
+  el('play').setAttribute('aria-label',(playing?'Pause':'Play')+' instrumental preview')
+  el('symbol').setAttribute('d',playing?'M5 4h5v16H5ZM14 4h5v16h-5Z':'M6 3v18l14-9Z')
+  document.body.classList.toggle('playing',playing)
+}
+function choose(index){
+  const i=(index+songs.length)%songs.length
+  list.selectedIndex=i
+  audio.pause()
+  el('message').textContent=''
+  audio.src='assets/audio/music/book-'+i+'.mp3'
+  audio.load()
+  update()
+  playback()
+  const s=songs[i]
+  document.title=s.name+' · Forest Songbook'
+  el('name').textContent=s.name
+  el('place').textContent=s.place
+  el('move').textContent=s.cue
+  el('count').textContent='Song '+(i+1)+' of '+songs.length
+  el('forest').src='assets/backgrounds/'+scenes[i]+'.png'
+  el('friend').replaceChildren(...['body','head','eyes_open','mouth_X'].map(layer=>{
+    const img=new Image()
+    img.alt=''
+    img.src='assets/characters/'+s.actor+'/'+layer+'.png'
+    return img
+  }))
+  const lyrics=el('lyrics')
+  lyrics.replaceChildren()
+  for(const [speaker,...lines] of s.verses){
+    const title=document.createElement('h2')
+    title.textContent=speaker
+    const verse=document.createElement('div')
+    verse.className='lines'
+    lines.forEach(line=>{
+      const p=document.createElement('p')
+      p.textContent=line
+      verse.append(p)
+    })
+    lyrics.append(title,verse)
+  }
+}
+list.onchange=()=>choose(list.selectedIndex)
+el('prev').onclick=()=>choose(list.selectedIndex-1)
+el('next').onclick=()=>choose(list.selectedIndex+1)
+el('size').onclick=e=>{
+  const larger=el('lyrics').classList.toggle('large')
+  e.currentTarget.setAttribute('aria-pressed',String(larger))
+  e.currentTarget.textContent=larger?'A−':'A＋'
+}
+function unavailable(){
+  el('message').textContent='This preview isn’t available right now. You can still read the lyrics.'
+  playback()
+}
+audio.onerror=()=>{if(audio.error)unavailable()}
+audio.onplay=()=>{el('message').textContent='';playback()}
+audio.onpause=audio.onended=playback
+audio.ontimeupdate=audio.ondurationchange=update
+seek.oninput=()=>{audio.currentTime=Number(seek.value)}
+el('play').onclick=()=>{
+  if(!audio.paused){audio.pause();return}
+  if(audio.error)audio.load()
+  audio.play().catch(error=>{if(error.name!=='AbortError')unavailable()})
+}
+window.addEventListener('pagehide',()=>audio.pause())
+const start=Number(new URLSearchParams(location.search).get('song'))
+choose(Number.isInteger(start)&&start>=1&&start<=songs.length?start-1:0)
+</script>
+</body></html>

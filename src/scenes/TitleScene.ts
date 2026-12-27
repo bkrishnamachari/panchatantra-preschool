@@ -103,12 +103,15 @@ export default function TitleScene(s: Stage) {
     return s.puppet(key,px,py,pw)
   })
   const art=cover(s)
+  const book=s.button('songbook','Songbook',()=>{
+    if(step==='cover')location.assign('./songbook.html')
+  })
   const enter=s.button('enter','Tap to Enter the Forest',()=>{
     if(step!=='cover') return
     step='name'
     audio.unlock()
     s.music('welcome')
-    enter.visible=art.visible=false
+    book.visible=enter.visible=art.visible=false
     for(const friend of pair) friend.visible=false
     const {input,hide}=scroll(s)
     s.say('welcome')

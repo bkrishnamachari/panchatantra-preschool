@@ -26,6 +26,28 @@ export default function RiverbankScene(s: Stage) {
   let hintUntil = 0
   let hints = 0
 
+  // A wrong tap during the count should point to an example immediately,
+  // then repeat the count once, without interrupting the word in progress.
+  let speaking=false
+  let pending=''
+  function count(key:string) {
+    if (busy) return
+    if (speaking) {
+      if(key.includes('Hint'))pending=key
+      return
+    }
+    speaking=true
+    const current=round
+    s.say(key,()=>{
+      speaking=false
+      const next=pending
+      pending=''
+      if(next && current===round && !busy) count(next)
+    })
+  }
+  function replay(){count('river'+(round+1))}
+  s.replayPrompt=replay
+
   const berries = bunches[0].map((number, i) => {
     const id = 'berry' + i
     const [x, y, w, h] = s.box(id)
@@ -47,7 +69,7 @@ export default function RiverbankScene(s: Stage) {
         if (performance.now() > hintUntil) {
           hintUntil = performance.now() + 2300
           const prompt = round === 0 ? 'riverHint' : 'threeHint'
-          s.say(prompt + (hints++ % 2 ? '2' : ''))
+          count(prompt + (hints++ % 2 ? '2' : ''))
           const example = berries.find((b,j) => !taken.has(j) && bunches[round][j] === round + 2)
           if (example) gsap.fromTo(example.group, { angle: -9 }, { angle: 0, duration: 1, ease: 'elastic.out(1,0.25)', overwrite: 'auto' })
           gsap.fromTo(goal, { angle: -12 }, { angle: 0, duration: 1, ease: 'elastic.out(1,0.28)' })
@@ -61,6 +83,7 @@ export default function RiverbankScene(s: Stage) {
       const toss = gsap.timeline()
       group.once('destroyed', () => toss.kill())
       toss.to(group, { x: bx, angle: 340, duration: 0.74, ease: 'sine.inOut' })
+      gsap.killTweensOf(group.scale)
       toss.to(group.scale, { x: 0.35, y: 0.35, duration: 0.74 }, 0)
       toss.to(group, { y: y - 103, duration: 0.24, ease: 'sine.out' }, 0)
         .to(group, { y: by - 49, duration: 0.5, ease: 'power2.in' }, 0.24)
@@ -108,7 +131,15 @@ export default function RiverbankScene(s: Stage) {
       stamp.text = String(bunches[round][i])
       gsap.from(group.scale, { x: 0.65, y: 0.65, duration: 0.45, delay: i * 0.06, ease: 'back.out(2)' })
     })
-    s.say('river' + (round + 1))
+    speaking=false
+    pending=''
+    replay()
+    const current=round
+    s.after(round===0?1.05:1.65,()=>{
+      if(busy||current!==round)return
+      const example=berries.find((_,i)=>!taken.has(i)&&bunches[round][i]===round+2)
+      if(example)gsap.fromTo(example.group.scale,{x:1,y:1},{x:1.16,y:1.16,duration:.28,yoyo:true,repeat:3,overwrite:true})
+    })
   }
   function splash(x: number, y: number, count: number) {
     for (let i = 0; i < count; i++) {
@@ -124,6 +155,6 @@ export default function RiverbankScene(s: Stage) {
       s.after(0.7, () => drop.destroy())
     }
   }
-  s.hit('goal', () => { if (!busy) s.say('river' + (round + 1)) })
+  s.hit('goal', replay)
   showRound()
 }

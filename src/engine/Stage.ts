@@ -17,6 +17,7 @@ export class Stage{
  private timers:gsap.core.Tween[]=[]
  private caption=''
  private guarded=false
+ replayPrompt?:()=>void
  won=false
  constructor(public id:string,public reveal:boolean,public go:(scene:string)=>void){
   if(id==='journey')return
@@ -40,7 +41,7 @@ export class Stage{
     if(/^sound[A-Z]$/.test(this.caption)&&!this.guarded)this.say(this.caption)
     ;(mute.children[1] as Text).text=muted?'Off':'Sound'
   })
-  const repeat=this.hits.bind('repeat',this.box('repeat'),()=>{if(!this.guarded&&this.caption)this.say(this.caption)})
+  const repeat=this.hits.bind('repeat',this.box('repeat'),()=>{if(!this.guarded&&this.caption){if(this.replayPrompt)this.replayPrompt();else this.say(this.caption)}})
   repeat.visible=!!this.caption
   this.lines.on('childAdded',()=>repeat.visible=true)
  }
